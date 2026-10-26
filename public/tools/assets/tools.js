@@ -55,6 +55,14 @@ export const TOOLS = [
     load: () => import('../tools/image/index.js'),
   },
   {
+    id: 'gridsplit',
+    name: 'Instagram grid splitter',
+    desc: 'Split one photo into 2 to 5 tiles for a multi-post grid, with a manual crop.',
+    keywords: 'instagram grid split crop panorama tiles photo carousel slice 3 posts image',
+    category: 'image',
+    load: () => import('../tools/gridsplit/index.js'),
+  },
+  {
     id: 'exif',
     name: 'Image metadata (EXIF) viewer',
     desc: 'Inspect photo metadata and GPS, then download a clean copy.',
