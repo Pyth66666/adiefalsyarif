@@ -3,11 +3,25 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // tools.adiefalsyarif.my serves the Utility Hub from public/tools.
+  const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  if (host === "tools.adiefalsyarif.my") {
+    const toolsUrl = request.nextUrl.clone();
+    toolsUrl.pathname = pathname === "/" ? "/tools/index.html" : `/tools${pathname}`;
+    return NextResponse.rewrite(toolsUrl);
+  }
+
+  // Only /admin needs the auth check; every other page skips it.
+  if (!pathname.startsWith("/admin")) {
+    return NextResponse.next();
+  }
+
   if (!isSupabaseConfigured()) {
     return NextResponse.next();
   }
 
-  const { pathname } = request.nextUrl;
   let response = NextResponse.next({ request });
   const { url, anonKey } = supabaseEnv();
 
@@ -54,5 +68,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Every request except Next's own static assets, so the tools host can be seen.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
