@@ -2,6 +2,7 @@
 // opens tools and manages the narrow-screen top block. Tools are loaded
 // lazily once their modules exist. No icons, no emoji — text only.
 import { TOOLS, findTool, groupTools } from './tools.js';
+import { toolIcon } from './icons.js';
 import { isExternalRequest } from './netwatch.js';
 import { createGeneration } from '../tools/image/image.js';
 
@@ -37,6 +38,13 @@ function buildToolRow(tool) {
   row.className = 'tool-row' + (tool.soon ? ' is-soon' : '');
   row.dataset.id = tool.id;
 
+  const logo = document.createElement('span');
+  logo.className = 'tool-logo-wrap';
+  logo.append(toolIcon(tool.id));
+
+  const text = document.createElement('span');
+  text.className = 'tool-row-text';
+
   const name = document.createElement('span');
   name.className = 'tool-row-name';
   name.textContent = tool.name;
@@ -45,7 +53,8 @@ function buildToolRow(tool) {
   desc.className = 'tool-row-desc';
   desc.textContent = tool.desc;
 
-  row.append(name, desc);
+  text.append(name, desc);
+  row.append(logo, text);
 
   if (tool.soon) {
     const soon = document.createElement('span');
@@ -193,6 +202,11 @@ function openTool(id, opts = {}) {
   const gen = navGen.next();
 
   toolTitle.textContent = tool.name;
+  toolTitle.parentElement.querySelector('.tool-head-logo')?.remove();
+  const headLogo = document.createElement('span');
+  headLogo.className = 'tool-head-logo';
+  headLogo.append(toolIcon(tool.id));
+  toolTitle.before(headLogo);
   toolDesc.textContent = tool.desc;
   toolMount.replaceChildren();
 
