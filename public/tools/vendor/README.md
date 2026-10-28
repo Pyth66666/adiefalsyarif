@@ -62,3 +62,14 @@ worker is loaded same-origin via `GlobalWorkerOptions.workerSrc` and range/strea
 fetching is disabled, so nothing is requested from the network. Apache-2.0
 licensed (see `pdfjs/LICENSE`); the copyright notice is kept alongside the build
 as the licence requires.
+## Tesseract OCR (business card reader)
+
+| Library | Version | Licence | Source | Files |
+|---------|---------|---------|--------|-------|
+| tesseract.js | 5.1.1 | Apache-2.0 | https://www.npmjs.com/package/tesseract.js (`npm pack tesseract.js@5.1.1`) | `tesseract/tesseract.min.js`, `tesseract/worker.min.js`, `tesseract/LICENSE*` |
+| tesseract.js-core | 5.1.1 | Apache-2.0 | https://www.npmjs.com/package/tesseract.js-core (`npm pack tesseract.js-core@5.1.1`) | `tesseract/core/` (LSTM and SIMD-LSTM builds, `.wasm` + `.wasm.js`) |
+| @tesseract.js-data/eng | 1.0.0 (Tesseract 4.0.0 `eng` model) | Apache-2.0 | https://www.npmjs.com/package/@tesseract.js-data/eng (`npm pack @tesseract.js-data/eng@1`) | `tesseract/lang/eng.traineddata.gz` |
+
+The worker and the core are loaded from these paths only: the tool passes
+`workerPath`, `corePath` and `langPath` explicitly, so nothing falls back to the
+CDN addresses that are still present in `worker.min.js`.

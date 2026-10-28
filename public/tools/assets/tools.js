@@ -103,6 +103,14 @@ export const TOOLS = [
     load: () => import('../tools/qr/index.js'),
   },
   {
+    id: 'bizcard',
+    name: 'Business card to contact',
+    desc: 'Photo of a card, read on your device, saved as a contact file (.vcf).',
+    keywords: 'business card name card ocr scan contact vcard vcf phone email save address book',
+    category: 'documents',
+    load: () => import('../tools/bizcard/index.js'),
+  },
+  {
     id: 'certificates',
     name: 'Certificate generator',
     desc: 'Place names on a template and export certificates as PDFs.',

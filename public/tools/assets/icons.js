@@ -35,6 +35,8 @@ export const TOOL_ICONS = {
   filetype: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="4"/><path d="M12 12v1"/>',
   // URL tools: a link
   urltools: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  // Business card to contact: a card with a person and a line of text
+  bizcard: '<rect x="3" y="6" width="18" height="12" rx="1"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.6-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>',
   // Password: a padlock
   password: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/>',
 };
