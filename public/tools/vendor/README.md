@@ -73,3 +73,12 @@ as the licence requires.
 The worker and the core are loaded from these paths only: the tool passes
 `workerPath`, `corePath` and `langPath` explicitly, so nothing falls back to the
 CDN addresses that are still present in `worker.min.js`.
+
+## Fonts
+
+| Font | Version | Licence | Source | Files |
+|------|---------|---------|--------|-------|
+| Bodoni Moda (variable: weight, optical size) | 5.3.0 | SIL OFL 1.1 | https://www.npmjs.com/package/@fontsource-variable/bodoni-moda (`npm pack @fontsource-variable/bodoni-moda@5.3.0`), latin subset | `fonts/bodoni-moda-latin-var.woff2`, `fonts/LICENSE-bodoni-moda.txt` |
+| IBM Plex Sans 400 / 500 / 600 | 5.3.0 | SIL OFL 1.1 | https://www.npmjs.com/package/@fontsource/ibm-plex-sans (`npm pack @fontsource/ibm-plex-sans@5.3.0`), latin subset | `fonts/ibm-plex-sans-latin-{400,500,600}-normal.woff2`, `fonts/LICENSE-ibm-plex-sans.txt` |
+
+Both are loaded by `assets/theme.css` with `@font-face`; nothing comes from a font CDN.

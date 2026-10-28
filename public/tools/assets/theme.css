@@ -1,0 +1,575 @@
+/* Utility Hub — "security printing" theme.
+   Loaded after styles.css, which takes every colour from tokens; this file
+   re-points those tokens and adds the landing page, the guilloché artwork and
+   the engraved tool seals. Concept: the line engraving on banknotes and share
+   certificates, made to protect documents, as the hub protects your files by
+   never uploading them. Offline: fonts are vendored, artwork is inline SVG. */
+
+/* =========================================================================
+   1. FONTS (vendored, SIL OFL; see vendor/README.md)
+   ========================================================================= */
+
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("../vendor/fonts/bodoni-moda-latin-var.woff2") format("woff2-variations"),
+       url("../vendor/fonts/bodoni-moda-latin-var.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../vendor/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../vendor/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../vendor/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================================================
+   2. TOKENS
+   Security paper, intaglio ink, and three printing inks for the artwork.
+   ========================================================================= */
+
+:root {
+  --bg: #EEF1EC;            /* security paper */
+  --surface: #FAFBF8;       /* a lighter sheet for panels */
+  --surface-2: #E3E8E2;     /* recessed areas */
+  --border: #CDD5CF;        /* fine rule */
+  --border-strong: #8C9A94; /* control outline */
+  --text: #16262E;          /* intaglio ink */
+  --text-muted: #4E5F66;
+  --accent: #2D5C4F;        /* banknote green */
+  --accent-hover: #21463C;
+  --on-accent: #F6F8F4;
+  --select-tint: #DCE8E1;
+  --danger: #9A2A2A;
+  --ok: #2D5C4F;
+
+  --ink-green: #2D5C4F;
+  --ink-plum: #6B2D4C;
+  --ink-gold: #A9883A;
+  --focus: #6B2D4C;
+
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, "Didot LT STD", "Libre Bodoni", Georgia, serif;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-pill: 999px;
+  --shadow-pop: 0 10px 30px rgba(22, 38, 46, 0.14);
+
+  --page-max: 1180px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --content-max: 820px;
+  --control-h: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D181D;
+    --surface: #13232A;
+    --surface-2: #1A2E36;
+    --border: #2A3E46;
+    --border-strong: #5B7079;
+    --text: #E3EAE4;
+    --text-muted: #9DB0AE;
+    --accent: #86C7AC;
+    --accent-hover: #A3D8C1;
+    --on-accent: #0D181D;
+    --select-tint: #1D3A39;
+    --danger: #F09A8F;
+    --ok: #86C7AC;
+    --ink-green: #86C7AC;
+    --ink-plum: #D795B6;
+    --ink-gold: #D6B862;
+    --focus: #D795B6;
+    --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D181D;
+  --surface: #13232A;
+  --surface-2: #1A2E36;
+  --border: #2A3E46;
+  --border-strong: #5B7079;
+  --text: #E3EAE4;
+  --text-muted: #9DB0AE;
+  --accent: #86C7AC;
+  --accent-hover: #A3D8C1;
+  --on-accent: #0D181D;
+  --select-tint: #1D3A39;
+  --danger: #F09A8F;
+  --ok: #86C7AC;
+  --ink-green: #86C7AC;
+  --ink-plum: #D795B6;
+  --ink-gold: #D6B862;
+  --focus: #D795B6;
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* =========================================================================
+   3. BASE
+   ========================================================================= */
+
+body {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-optical-sizing: auto;
+}
+h3 { font-family: var(--font-ui); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+::selection { background: color-mix(in srgb, var(--ink-gold) 35%, transparent); color: var(--text); }
+
+.skip-link { border-radius: var(--radius-pill); }
+
+/* =========================================================================
+   4. BRAND
+   ========================================================================= */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.brand-mark { width: 38px; height: 38px; flex: none; overflow: visible; }
+.brand-mark path { fill: none; stroke-width: 1.4; }
+.brand-mark .rosette-ring { stroke-width: 1.2; }
+
+/* =========================================================================
+   5. ARTWORK — the guilloché rosette (assets/rosette.js)
+   ========================================================================= */
+
+.rosette { display: block; width: 100%; height: auto; overflow: visible; }
+.rosette path { fill: none; stroke-width: 0.42; stroke-linejoin: round; }
+.rosette-ink-green { stroke: var(--ink-green); }
+.rosette-ink-plum { stroke: var(--ink-plum); }
+.rosette-ink-gold { stroke: var(--ink-gold); }
+.rosette-ring { fill: none; stroke: var(--text); stroke-width: 0.6; opacity: 0.45; }
+.rosette-microtext {
+  font-family: var(--font-ui);
+  font-size: 7.4px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: var(--text-muted);
+}
+
+/* The one orchestrated moment: the engraving draws itself once on load. */
+.rosette.is-drawing path {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: rosette-draw 2.8s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 240ms);
+}
+.rosette.is-drawing .rosette-microtext {
+  opacity: 0;
+  animation: rosette-fade 1.2s ease-out 1.8s forwards;
+}
+@keyframes rosette-draw { to { stroke-dashoffset: 0; } }
+@keyframes rosette-fade { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rosette.is-drawing path { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .rosette.is-drawing .rosette-microtext { opacity: 1; }
+}
+
+/* =========================================================================
+   6. HOME — a full-width landing page; the sidebar returns inside a tool
+   ========================================================================= */
+
+body.on-home { grid-template-columns: minmax(0, 1fr); }
+body.on-home .sidebar { display: none; }
+body.on-home .content { grid-column: 1; padding: 0; }
+body.on-home #main { max-width: none; }
+
+.home-bar,
+.hero,
+.directory,
+body.on-home .site-foot {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.home-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 28px 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: clamp(40px, 7vw, 96px) clamp(40px, 6vw, 80px);
+}
+
+.hero h1 {
+  font-size: clamp(2.7rem, 1.2rem + 4.4vw, 5.25rem);
+  line-height: 0.98;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  max-width: 11ch;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.hero-lead {
+  margin-top: 28px;
+  max-width: 44ch;
+  font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.hero-search { margin-top: 36px; max-width: 30rem; }
+.hero-search-label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.hero-search-input.search-input {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(22, 38, 46, 0.04);
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.hero-search-input.search-input:hover { border-color: var(--text-muted); }
+.hero-search-input.search-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.hero-search-count {
+  margin-top: 10px;
+  padding-inline: 24px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-art {
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 520px);
+}
+
+/* The tool index: category on the left, its tools in two columns. */
+.directory { padding-block: 0 clamp(48px, 7vw, 96px); }
+.home .home-tools { display: block; list-style: none; margin: 0; padding: 0; }
+.home .home-tools .tool-group {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.28fr) minmax(0, 1fr);
+  gap: 24px clamp(24px, 4vw, 56px);
+  padding-block: 32px;
+  border-top: 1px solid var(--border);
+}
+.home .home-tools .tool-group + .tool-group { margin-top: 0; }
+.home .home-tools .tool-group-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 4px 0 0;
+  padding: 0;
+  text-transform: none;
+}
+.home .home-tools .tool-group-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 24px;
+}
+.home .home-tools .tool-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 14px;
+  border-left: 0;
+  border-radius: var(--radius);
+  transition: background-color 140ms ease-out;
+}
+.home .home-tools .tool-row:hover { background: var(--surface); }
+.home .home-tools .tool-row-name { font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
+.home .home-tools .tool-row-desc { margin-top: 3px; font-size: 0.92rem; line-height: 1.5; }
+
+.directory-empty {
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* =========================================================================
+   7. TOOL SEALS — every tool's logo, engraved in a double ring
+   ========================================================================= */
+
+.tool-logo-wrap,
+.tool-head-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.tool-logo { display: block; width: 22px; height: 22px; }
+
+.tool-row:hover .tool-logo-wrap,
+.tool-row:focus-visible .tool-logo-wrap,
+.tool-row.is-current .tool-logo-wrap {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4px color-mix(in srgb, var(--on-accent) 55%, transparent);
+}
+
+.tool-row-text { display: flex; flex-direction: column; min-width: 0; }
+
+/* =========================================================================
+   8. SIDEBAR — shown inside a tool
+   ========================================================================= */
+
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  gap: 20px;
+  padding: 24px 16px;
+}
+.sidebar .brand { padding: 2px 4px; }
+.sidebar .search-input { border-radius: var(--radius-pill); padding: 0 18px; }
+.sidebar .tool-group-title {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  padding: 0 8px;
+  margin: 18px 0 6px;
+}
+.sidebar .tool-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-left: 0;
+  border-radius: 10px;
+}
+.sidebar .tool-row:hover { background: var(--surface-2); }
+.sidebar .tool-row.is-current { background: var(--select-tint); }
+.sidebar .tool-logo-wrap { width: 34px; height: 34px; }
+.sidebar .tool-logo { width: 17px; height: 17px; }
+.sidebar .tool-row-name { font-size: 0.92rem; font-weight: 500; line-height: 1.3; }
+.sidebar .tool-row-desc { display: none; }
+
+/* =========================================================================
+   9. TOOL VIEW
+   ========================================================================= */
+
+.content { padding: 48px clamp(20px, 4vw, 56px) 32px; }
+#main { max-width: var(--content-max); }
+
+.back-link { font-weight: 500; gap: 8px; }
+.back-link::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 2px;
+}
+
+.tool-head { margin-bottom: 32px; }
+.tool-head-logo { width: 64px; height: 64px; margin-bottom: 20px; }
+.tool-head-logo .tool-logo { width: 30px; height: 30px; }
+.tool-head h1 {
+  font-size: clamp(2.1rem, 1.5rem + 2vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+.tool-lead { margin-top: 12px; max-width: 60ch; font-size: 1.1rem; line-height: 1.6; }
+
+.site-foot {
+  margin-top: 48px;
+  padding-block: 24px 32px;
+  border-top: 1px solid var(--border);
+}
+.site-foot .sidebar-caption { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+
+/* =========================================================================
+   10. COMPONENTS — restyled on the same tokens
+   ========================================================================= */
+
+.btn {
+  height: var(--control-h);
+  padding: 0 22px;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-secondary { border: 1px solid var(--border-strong); background: var(--surface); }
+.btn-secondary:hover:not(:disabled) { border-color: var(--text-muted); background: var(--surface-2); }
+.btn-secondary:disabled { color: var(--text-muted); cursor: default; }
+.btn-text {
+  height: auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  border-radius: 4px;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.btn-text:hover:not(:disabled) { text-decoration: underline; background: transparent; }
+
+.btn-icon { border-radius: 50%; }
+
+.field-input,
+.field-select,
+.field-textarea { border-radius: var(--radius-sm); background: var(--surface); }
+.field-input:focus-visible,
+.field-select:focus-visible,
+.field-textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.field-textarea { line-height: 1.6; }
+.field-label { font-weight: 500; }
+
+.panel {
+  border-radius: var(--radius);
+  padding: 24px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.panel-title {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-bottom: 14px;
+}
+
+.dropzone {
+  border-radius: var(--radius);
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface);
+  min-height: 210px;
+}
+.dropzone:hover { border-color: var(--accent); }
+.dropzone-icon { color: var(--accent); }
+.dropzone-title { font-size: 1.05rem; font-weight: 600; }
+.dropzone.is-compact { border-radius: var(--radius); }
+
+.tabs { gap: 28px; }
+.tab { font-family: var(--font-ui); font-size: 0.95rem; }
+
+.block { border-radius: var(--radius-sm); }
+.progress { height: 3px; border-radius: var(--radius-pill); }
+
+/* Tool-specific touches */
+.bizcard-photo,
+.grid-preview { border-radius: 10px; }
+.grid-tile img { border-radius: 8px; }
+
+/* Plain writing editor */
+.plainwrite-group { font-size: 0.95rem; font-weight: 600; margin: 4px 0 0; }
+.plainwrite-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 0.95rem; }
+.plainwrite-from { color: var(--text-muted); text-decoration-thickness: 1px; }
+.plainwrite-to { color: var(--accent); font-weight: 600; }
+
+/* =========================================================================
+   11. RESPONSIVE
+   ========================================================================= */
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-art { width: min(78%, 420px); order: -1; justify-self: start; margin-left: -4%; }
+  .hero h1 { max-width: 13ch; }
+}
+
+@media (max-width: 899px) {
+  /* Base styles turn the sidebar into a top bar here; inside a tool it only
+     needs the brand, since "All tools" returns to the index. */
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--border); padding: 14px var(--gutter); }
+  .content { padding: 28px var(--gutter) 24px; }
+}
+
+@media (max-width: 760px) {
+  .home .home-tools .tool-group { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 24px; }
+  .home .home-tools .tool-group-items { grid-template-columns: minmax(0, 1fr); }
+  .home .home-tools .tool-group-title { font-size: 1.5rem; }
+  .home .home-tools .tool-row { padding: 12px 8px; margin-inline: -8px; }
+  .hero-art { width: min(70%, 320px); }
+  .hero-search-input.search-input { height: 52px; }
+}
+
+/* Selects that tools create without the shared field class (grid splitter). */
+.tool-mount select:not(.field-select) {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color-scheme: light dark;
+  cursor: pointer;
+}
+.tool-mount select:not(.field-select):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}

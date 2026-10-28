@@ -158,6 +158,14 @@ export const TOOLS = [
     category: 'security',
     load: () => import('../tools/password/index.js'),
   },
+  {
+    id: 'plainwrite',
+    name: 'Plain writing editor',
+    desc: 'Cut stock AI phrases and filler from a draft, then edit it in your own voice.',
+    keywords: 'humanize humanise ai text rewrite plain english writing report essay email remove ai phrases filler edit tone',
+    category: 'text',
+    load: () => import('../tools/plainwrite/index.js'),
+  },
 ];
 
 export function findTool(id) {

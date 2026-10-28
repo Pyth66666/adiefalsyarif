@@ -1,8 +1,10 @@
-// App shell: renders the tool list in the sidebar, wires the search filter,
-// opens tools and manages the narrow-screen top block. Tools are loaded
-// lazily once their modules exist. No icons, no emoji — text only.
+// App shell: renders the tool list in the sidebar and the home directory,
+// wires both search fields, opens tools and draws the guilloché artwork.
+// Tools are loaded lazily once their modules exist. Each tool has one
+// line-art logo (assets/icons.js); there are no emoji.
 import { TOOLS, findTool, groupTools } from './tools.js';
 import { toolIcon } from './icons.js';
+import { drawRosette, HERO_LAYERS, MARK_LAYERS } from './rosette.js';
 import { isExternalRequest } from './netwatch.js';
 import { createGeneration } from '../tools/image/image.js';
 
@@ -14,6 +16,9 @@ const clearEl = document.getElementById('search-clear');
 const countEl = document.getElementById('search-count');
 const emptyEl = document.getElementById('empty-state');
 const emptyMsgEl = document.getElementById('empty-message');
+const homeSearchEl = document.getElementById('home-search');
+const homeCountEl = document.getElementById('home-search-count');
+const homeEmptyEl = document.getElementById('home-empty');
 
 const homeView = document.getElementById('home-view');
 const toolView = document.getElementById('tool-view');
@@ -106,9 +111,21 @@ function renderList() {
   renderGroupedList(listEl, groupTools(TOOLS, ''));
 }
 
-// Home view: the same tools, grouped the same way, as a simple readable list.
+// Home view: the same tools, grouped the same way, filtered by the home search.
 function renderHomeList() {
-  renderGroupedList(homeGroupListEl, groupTools(TOOLS, ''));
+  const q = homeSearchEl ? homeSearchEl.value.trim() : '';
+  const groups = groupTools(TOOLS, q);
+  const shown = groups.reduce((n, g) => n + g.tools.length, 0);
+  renderGroupedList(homeGroupListEl, groups);
+  if (homeCountEl) {
+    homeCountEl.textContent = q
+      ? `${shown} of ${TOOLS.length} tools match`
+      : `${TOOLS.length} tools, all running in your browser`;
+  }
+  if (homeEmptyEl) {
+    homeEmptyEl.hidden = shown !== 0;
+    homeEmptyEl.textContent = q ? `No tools match \u201C${q}\u201D. Try a shorter word, like \u201Cpdf\u201D.` : '';
+  }
 }
 
 // Re-render the sidebar from the current search term. The grouping/filtering
@@ -233,6 +250,7 @@ function openTool(id, opts = {}) {
   markCurrent(id);
   currentToolId = id;
   sidebar.classList.remove('is-home');
+  document.body.classList.remove('on-home');
   homeView.hidden = true;
   toolView.hidden = false;
   backBtn.hidden = false;
@@ -265,6 +283,7 @@ function closeTool(opts = {}) {
   toolMount.replaceChildren();
   markCurrent(null);
   sidebar.classList.add('is-home');
+  document.body.classList.add('on-home');
   document.title = 'Utility Hub';
   window.scrollTo(0, 0);
   if (!opts.fromRoute && location.hash && location.hash !== HOME_HASH) {
@@ -297,6 +316,18 @@ listEl.addEventListener('click', onToolListClick);
 homeGroupListEl.addEventListener('click', onToolListClick);
 
 searchEl.addEventListener('input', filterList);
+if (homeSearchEl) {
+  homeSearchEl.addEventListener('input', renderHomeList);
+  // Enter on the home search opens the first matching tool.
+  homeSearchEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const first = homeGroupListEl.querySelector('.tool-row:not(.is-soon)');
+    if (first) {
+      e.preventDefault();
+      openTool(first.dataset.id);
+    }
+  });
+}
 clearEl.addEventListener('click', () => {
   searchEl.value = '';
   filterList();
@@ -309,7 +340,7 @@ document.addEventListener('keydown', (e) => {
   // `/` focuses the search box, unless the user is already typing in a control.
   if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
     e.preventDefault();
-    searchEl.focus();
+    (!homeView.hidden && homeSearchEl ? homeSearchEl : searchEl).focus();
     return;
   }
   if (e.key === 'Escape' && !toolView.hidden) closeTool();
@@ -368,7 +399,25 @@ function flagNetwork() {
 
 /* ---------- init ---------- */
 
+/* ---------- artwork ---------- */
+// The large rosette draws itself once on the home page (skipped when the
+// visitor prefers reduced motion); the brand marks are static.
+function drawArtwork() {
+  for (const svg of document.querySelectorAll('svg[data-rosette]')) {
+    try {
+      if (svg.dataset.rosette === 'hero') {
+        drawRosette(svg, { layers: HERO_LAYERS, microtext: true, animate: true });
+      } else {
+        drawRosette(svg, { layers: MARK_LAYERS, ring: 36 });
+      }
+    } catch {
+      /* artwork is decoration; a failure must never block the tools */
+    }
+  }
+}
+
 renderList();
 renderHomeList();
 filterList();
+drawArtwork();
 applyHash();

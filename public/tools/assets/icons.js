@@ -37,6 +37,8 @@ export const TOOL_ICONS = {
   urltools: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   // Business card to contact: a card with a person and a line of text
   bizcard: '<rect x="3" y="6" width="18" height="12" rx="1"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.6-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>',
+  // Plain writing editor: a nib striking through a line of text
+  plainwrite: '<path d="M4 7h9M4 11h6M4 15h5"/><path d="M3.5 19h7"/><path d="M14 20l1-4 6-6-3-3-6 6z"/><path d="M16.5 8.5l3 3"/>',
   // Password: a padlock
   password: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/>',
 };
@@ -61,12 +63,8 @@ export function toolIcon(id) {
   svg.setAttribute('stroke-width', '1.5');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
-  const inner = TOOL_ICONS[id] || FALLBACK;
-  // Static markup from this file only; parsed in an SVG context so it stays in the SVG namespace.
-  const parsed = new DOMParser().parseFromString(
-    `<svg xmlns="${NS}">${inner}</svg>`,
-    'image/svg+xml',
-  ).documentElement;
-  for (const node of Array.from(parsed.childNodes)) svg.append(document.importNode(node, true));
+  // Static markup from this file only (never user input). Setting innerHTML on
+  // an <svg> element parses its children in the SVG namespace.
+  svg.innerHTML = TOOL_ICONS[id] || FALLBACK;
   return svg;
 }
