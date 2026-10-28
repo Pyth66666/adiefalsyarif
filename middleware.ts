@@ -2,15 +2,22 @@ import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 
+const STATIC_HOSTS: Record<string, string> = {
+  "tools.adiefalsyarif.my": "/tools",
+  "vibe.adiefalsyarif.my": "/vibe",
+};
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // tools.adiefalsyarif.my serves the Utility Hub from public/tools.
+  // Subdomains that serve a static site from a public/ folder:
+  // tools = Utility Hub, vibe = HackDev Build Quest.
   const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
-  if (host === "tools.adiefalsyarif.my") {
-    const toolsUrl = request.nextUrl.clone();
-    toolsUrl.pathname = pathname === "/" ? "/tools/index.html" : `/tools${pathname}`;
-    return NextResponse.rewrite(toolsUrl);
+  const staticDir = STATIC_HOSTS[host];
+  if (staticDir) {
+    const siteUrl = request.nextUrl.clone();
+    siteUrl.pathname = pathname === "/" ? `${staticDir}/index.html` : `${staticDir}${pathname}`;
+    return NextResponse.rewrite(siteUrl);
   }
 
   // Only /admin needs the auth check; every other page skips it.
@@ -68,6 +75,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Every request except Next's own static assets, so the tools host can be seen.
+  // Every request except Next's own static assets, so the subdomain hosts can be seen.
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

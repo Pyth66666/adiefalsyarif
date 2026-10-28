@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HackDev Build Quest</title>
+  <meta name="description" content="Build and ship your first app with AI, one level at a time. A HackDev Malaysia beginner session.">
+  <meta name="theme-color" content="#0b0e0d">
+  <link rel="icon" href="assets/icons/hackdev.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="crt">
+  <a class="skip" href="#app">Skip to content</a>
+
+  <header class="hud" id="hud">
+    <a class="hud-brand" href="#/" aria-label="HackDev Build Quest title screen">
+      <span class="pixel-shield" aria-hidden="true"></span>
+      <span class="hud-brand-text">HackDev<span class="caret">_</span></span>
+    </a>
+    <dl class="hud-stats">
+      <div><dt>PLAYER</dt><dd id="hud-name">-----</dd></div>
+      <div><dt>SCORE</dt><dd id="hud-score">000000</dd></div>
+      <div><dt><span class="coin-ico" aria-hidden="true"></span>COINS</dt><dd id="hud-coins">x00</dd></div>
+      <div><dt>WORLD</dt><dd id="hud-world">1-1</dd></div>
+    </dl>
+    <div class="hud-actions">
+      <a class="btn btn-signin" href="https://hackdev.my/login" target="_blank" rel="noopener"><img class="link-ico" src="assets/icons/hackdev.png" alt="" width="20" height="20">Sign in<span class="hide-sm"> to HackDev</span> ↗</a>
+      <button class="btn btn-icon" id="btn-pause" type="button" aria-label="Open pause menu">II</button>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <dialog class="pause" id="pause">
+    <form method="dialog" class="pause-box">
+      <h2 class="pixel">PAUSED</h2>
+      <button class="btn btn-block" value="resume">▶ RESUME</button>
+      <button class="btn btn-block" type="button" id="opt-sound">SOUND: ON</button>
+      <button class="btn btn-block" type="button" id="opt-crt">SCANLINES: ON</button>
+      <button class="btn btn-block" type="button" id="opt-map">WORLD MAP</button>
+      <button class="btn btn-block btn-ghost" type="button" id="opt-unlock">HOST: UNLOCK ALL STAGES</button>
+      <button class="btn btn-block btn-danger" type="button" id="opt-reset">RESET GAME</button>
+      <p class="pause-hint">ESC to resume</p>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
