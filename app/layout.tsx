@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif, VT323 } from "next/font/google";
 import "./globals.css";
 import { CustomCursor } from "@/components/navigation/CustomCursor";
 import { LenisProvider } from "@/components/shared/LenisProvider";
@@ -19,6 +19,13 @@ const serif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-display",
+});
+
+// Terminal face for the ship boot sequence and cockpit readouts.
+const crt = VT323({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-crt",
 });
 
 const mono = Geist_Mono({
@@ -43,7 +50,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" className={`${geist.variable} ${serif.variable} ${mono.variable} ${crt.variable}`}>
       <body className="bg-ink font-sans text-paper">
         <ThemeProvider><LenisProvider>
           <PageTransitionProvider>{children}</PageTransitionProvider>
