@@ -437,3 +437,7 @@ html { font-synthesis-weight: none; }
 /* Instrument Serif is already narrow: undo the tight tracking that suited the old grotesk. */
 .font-display:is(.tracking-tight, .tracking-tighter, [class*="tracking-[-"]) { letter-spacing: 0; }
 .gateway-heading h1, .world-name, .world-intro h2, .project-row-title, .menu-link span:nth-child(2), .arcade-copy h1 { letter-spacing: 0; }
+
+/* Sound toggle on pages other than the home cockpit (which has its own) */
+.ambient-toggle { position:fixed; right:16px; bottom:16px; z-index:60; font:11px var(--font-mono); letter-spacing:.2em; color:#8a8f96; padding:8px 10px; border:1px solid #2a2d33; border-radius:4px; background:rgba(8,9,12,.75); }
+.ambient-toggle[aria-pressed=true] { color:var(--amber); border-color:var(--amber-dim); }
