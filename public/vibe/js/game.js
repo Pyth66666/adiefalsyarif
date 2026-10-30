@@ -345,16 +345,16 @@
 
   function renderFinal(lv) {
     if (!lv.final) return "";
-    return `<section class="final" aria-label="How far did you get">
-      <h2 class="section-title pixel">HOW FAR DID YOU GET?</h2>
-      <p class="muted">Every one of these is a real result. Pick the highest one that is honestly true.</p>
+    return `<section class="final" aria-label="Pick your level">
+      <h2 class="section-title pixel">PICK YOUR LEVEL</h2>
+      <p class="muted">Every level counts. Choose the highest one you honestly reached.</p>
       <div class="ranks" role="radiogroup" aria-label="Your rank today">
         ${lv.ranks.map(([t, d], i) => `<label class="rank${S.finish.rank === i ? " picked" : ""}">
           <input type="radio" name="rank" value="${i}" ${S.finish.rank === i ? "checked" : ""}>
           <span class="rank-lv pixel">LV${i + 1}</span><span class="rank-t pixel">${esc(t)}</span><span class="rank-d">${esc(d)}</span></label>`).join("")}
       </div>
-      <label class="next-label" for="next-step"><span class="pixel small">MY NEXT STEP</span>
-        <span class="muted">One thing, small enough to do this week.</span></label>
+      <label class="next-label" for="next-step"><span class="pixel small">YOUR NEXT QUEST</span>
+        <span class="muted">Something small you can finish this week.</span></label>
       <textarea id="next-step" rows="3" maxlength="280" placeholder="e.g. Add a search box to my event list">${esc(S.finish.next)}</textarea>
     </section>`;
   }
@@ -429,7 +429,7 @@
     const hint = [];
     if (p.qDone < p.qTotal) hint.push(`${p.qTotal - p.qDone} quest${p.qTotal - p.qDone > 1 ? "s" : ""} left`);
     if (p.zDone < p.zTotal) hint.push(`${p.zTotal - p.zDone} quiz question${p.zTotal - p.zDone > 1 ? "s" : ""} left`);
-    if (!p.finalOk) hint.push("pick your rank and write a next step");
+    if (!p.finalOk) hint.push("pick your level and write your next quest");
     document.getElementById("goal-hint").textContent = hint.length ? `Still to do: ${hint.join(", ")}.` : "All set. Raise it!";
     document.getElementById("goal").classList.toggle("ready", p.done);
     renderHud(lv.id);
@@ -564,7 +564,7 @@
         <p class="pixel end-kicker">CONGRATULATIONS</p>
         <h1 class="pixel end-name">${esc((S.name || "PLAYER 1").toUpperCase())}</h1>
         <div class="end-sprite">${spriteSvg("sprite sprite-jump")}</div>
-        <p class="end-line">AI gave you a draft. You turned it into proof.</p>
+        <p class="end-line">AI wrote the code. You proved it works.</p>
         <dl class="end-stats">
           <div><dt>FINAL SCORE</dt><dd class="pixel">${pad(score(), 6)}</dd></div>
           <div><dt>COINS</dt><dd class="pixel">x${pad(coins(), 2)}</dd></div>
@@ -572,7 +572,7 @@
           <div><dt>RANK TODAY</dt><dd class="pixel">${rank ? `LV${S.finish.rank + 1} ${esc(rank[0])}` : "-"}</dd></div>
         </dl>
         ${S.finish.next ? `<aside class="box box--rule end-next"><p class="box-title pixel">YOUR NEXT QUEST</p><p>${esc(S.finish.next)}</p></aside>` : ""}
-        <p class="muted">Show what you built to one person today, and say what you would build next.</p>
+        <p class="muted">Show your app to one friend today and tell them what comes next.</p>
         <div class="end-actions">
           <a class="btn btn-primary btn-xl" href="${LINKS.hackdevProjects}" target="_blank" rel="noopener"><img class="link-ico" src="assets/icons/hackdev.png" alt="" width="22" height="22">SHARE ON HACKDEV PROJECTS ↗</a>
           <a class="btn btn-ghost" href="${LINKS.community}" target="_blank" rel="noopener">JOIN THE COMMUNITY ↗</a>
