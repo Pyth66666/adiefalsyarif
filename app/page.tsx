@@ -2,16 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Intro } from "@/components/experience/Intro";
-import { Gateway } from "@/components/experience/Gateway";
-import { MobileGateway } from "@/components/experience/MobileGateway";
+import { BootSequence } from "@/components/ship/BootSequence";
+import { Cockpit } from "@/components/ship/Cockpit";
 import { BuildWorld } from "@/components/build/BuildWorld";
 import { CreateWorld } from "@/components/create/CreateWorld";
 import { Collection } from "@/components/collection/Collection";
 import { About } from "@/components/about/About";
 import { ContactFooter } from "@/components/contact/ContactFooter";
 import { NavigationBar, MenuOverlay } from "@/components/navigation/Menu";
-import { useCompactExperience } from "@/lib/device";
 import { reduceMotion } from "@/lib/animations";
 import { navItems } from "@/data/site";
 import { CmsGate } from "@/components/cms/CmsGate";
@@ -22,7 +20,8 @@ import { AmbientSpace } from "@/components/experience/AmbientSpace";
 export default function Home() {
   const [showIntro, setShowIntro] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
-  const isTouch = useCompactExperience();
+  // True when the visitor came through the boot screen, so the cockpit shutters play their opening.
+  const [arrived, setArrived] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("from") === "arcade") {
       setShowIntro(false);
@@ -37,10 +36,6 @@ export default function Home() {
       behavior: reduceMotion() ? "instant" : "smooth", block: "start",
     }));
   }, []);
-  const selectWorld = useCallback((mode: "build" | "create") => {
-    document.getElementById(mode)?.scrollIntoView({ behavior: "instant", block: "start" });
-  }, []);
-
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = showIntro ? "hidden" : "";
@@ -52,8 +47,9 @@ export default function Home() {
       <main id="top" className="portfolio-universe relative min-h-screen isolate">
         <CmsGate>
           <AnimatePresence>
-            {showIntro && <Intro key="intro" onEnter={() => {
+            {showIntro && <BootSequence key="boot" onEnter={() => {
               window.scrollTo({ top: 0, behavior: "instant" });
+              setArrived(true);
               setShowIntro(false);
             }} />}
           </AnimatePresence>
@@ -72,7 +68,7 @@ export default function Home() {
                 </motion.button>
               ))}
             </MenuOverlay>
-            {isTouch ? <MobileGateway onSelect={selectWorld} /> : <Gateway onSelect={selectWorld} />}
+            <Cockpit opening={arrived} />
             <ScrollFlow>
             <BuildWorld />
             <CreateWorld />

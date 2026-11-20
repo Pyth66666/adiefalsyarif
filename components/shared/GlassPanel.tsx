@@ -10,7 +10,8 @@ interface GlassPanelProps {
 }
 
 /**
- * Selectively-applied glass surface. Not for wrapping the whole UI —
+ * Solid panel (formerly frosted glass: backdrop blur was removed because it was slow over the moving background).
+ * Selectively-applied surface. Not for wrapping the whole UI —
  * used for telemetry, modal, navigation, metadata overlays, floating controls.
  */
 export function GlassPanel({ children, className = "", tone = "neutral", interactive = false }: GlassPanelProps) {
@@ -25,10 +26,10 @@ export function GlassPanel({ children, className = "", tone = "neutral", interac
     <div
       id={`glass-${id}`}
       data-interactive={interactive}
-      className={`glass relative rounded-2xl border backdrop-blur-xl transition-colors ${className}`}
+      className={`glass relative rounded-2xl border transition-colors ${className}`}
       style={{
         borderColor: border,
-        background: "rgba(20,20,24,0.55)",
+        background: "rgba(12,13,16,0.92)",
         backgroundImage: "radial-gradient(120% 120% at 0% 0%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 60%)",
         boxShadow: "0 20px 60px -20px rgba(0,0,0,0.6)",
       }}
