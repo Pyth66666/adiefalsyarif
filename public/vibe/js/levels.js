@@ -7,16 +7,16 @@ const LINKS = {
   hackdevProjects: "https://hackdev.my/projects",
   hackdevEvents: "https://hackdev.my/events",
   community: "https://chat.whatsapp.com/DRN6Hbo7oGUJlxyvVXvI5u?s=cl&p=i&mlu=0",
-  vscode: "https://code.visualstudio.com/",
-  cursor: "https://cursor.com/",
-  antigravity: "https://antigravity.google/",
+  ilmuSignup: "https://console.ilmu.ai/signup",
+  ilmucode: "https://console.ilmu.ai/dashboard/ilmu-code",
+  apexelerate: "https://apexelerate.vercel.app/",
+  apexPitch: "https://apexelerate.vercel.app/#pitch",
   node: "https://nodejs.org/en/download",
   git: "https://git-scm.com/downloads",
   github: "https://github.com/signup",
   githubNew: "https://github.com/new",
   vercel: "https://vercel.com/signup",
   vercelNew: "https://vercel.com/new",
-  kilo: "https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code",
 };
 
 const PROMPTS = {
@@ -30,17 +30,24 @@ PHASE 1: FIREWALL CHECK (before anything else)
 - Show a short table with OK or FAIL for each check. Then wait until I type "cleared".
 
 PHASE 2: PLAN (only after I type "cleared")
-- Interview me one question at a time: who will use this, the one main feature, and what we are NOT building today. I can reply in Malay or English.
-- If my idea needs logins, payments, a database or live data, suggest a simpler version that runs fully in the browser.
-- Create: docs/brief.md, docs/stack.md, docs/style.md, docs/roadmap.md, docs/savefile.md and missions/01-<short-name>.md.
-- Each Mission Card lists: the goal, the limits, and one test I can do myself to prove it works.
-- Wait for me to approve Mission Card 01.
+- Do not interview me about my idea. I plan it on Apexelerate and will paste my brief here with the plan prompt. Wait for it.
 
 HOUSE RULES
 - One Mission Card at a time. When one is done, tell me how to open the preview and what to try, then stop.
 - Before any terminal command, tell me in one line what it does.
 - Never ask for, save or show passwords, API keys or real personal details. Use fake sample data.
 - Update docs/savefile.md after every Mission Card.`,
+
+  plan: `Here is my idea brief and builder instructions from Apexelerate, pasted below.
+1. Save everything I pasted, unchanged, as docs/idea.md.
+2. Treat it as the plan, not an order to build. Do not write any app code yet.
+3. If my idea needs logins, payments, a database or live data, suggest a simpler version that runs fully in the browser and wait for my yes.
+4. Create: docs/brief.md, docs/stack.md, docs/style.md, docs/roadmap.md, docs/savefile.md and missions/01-<short-name>.md.
+5. Each Mission Card lists: the goal, the limits, and one test I can do myself to prove it works.
+6. Show me Mission Card 01 and wait for my approval.
+
+MY APEXELERATE BRIEF:
+`,
 
   resume: `Continue my HackDev Build Quest project.
 Read docs/savefile.md, docs/brief.md, docs/roadmap.md and the missions folder before doing anything.
@@ -98,7 +105,7 @@ const LEVELS = [
       { type: "table", title: "HACK · DEVELOP · DEFEND · SHIP",
         head: ["MOVE", "YOU", "RESULT"],
         rows: [
-          ["Hack", "Explain your idea to the coach", "A plan in files and your first Mission Card"],
+          ["Hack", "Shape your idea on Apexelerate", "A plan in files and your first Mission Card"],
           ["Develop", "Say yes to one Mission Card", "One small piece that works"],
           ["Defend", "Try the main feature yourself", "You know it works, not just hope"],
           ["Ship", "Back it up and put it online", "A project page you can show off"],
@@ -125,14 +132,20 @@ const LEVELS = [
     id: "1-2", world: 1, short: "GEAR UP",
     kicker: "LOAD YOUR GEAR",
     title: "Grab your gear.",
-    lead: "Five pickups before any code. Each one tells you what to do, how to know it worked, and a plan B. Tick it only when it is true.",
+    lead: "Six pickups before any code. Each one tells you what to do, how to know it worked, and a plan B. Tick it only when it is true.",
     quests: [
-      { id: "editor", title: "Get a code editor",
-        do: "Pick one: VS Code (what this session uses), Cursor or Antigravity. The last two are VS Code with extra AI features. Install it and launch it once.",
-        ready: "The editor opens on your laptop.",
-        fallback: "You already have one of these? Use it. One editor is enough.",
-        links: [["VS Code", LINKS.vscode, "vscode.png"], ["Cursor", LINKS.cursor, "cursor.svg"], ["Antigravity", LINKS.antigravity, "antigravity.png"]],
-        tick: "My editor launches, or I am sharing with a friend" },
+      { id: "ilmu-account", title: "Get an ILMU Console account",
+        do: "Sign up at ILMU Console. Then redeem the credit code your host hands out. That credit is what powers your AI coach today.",
+        ready: "You are signed in to ILMU Console and your credit shows up.",
+        fallback: "No code yet? Put your hand up. Your host has them.",
+        links: [["Sign up for ILMU Console", LINKS.ilmuSignup, "ilmucode.svg"]],
+        tick: "My ILMU account has credit, or my host knows" },
+      { id: "editor", title: "Get ILMUcode",
+        do: "Download ILMUcode from your ILMU Console, install it and sign in with the same account. It is your workshop and your AI coach in one app, built in Malaysia.",
+        ready: "ILMUcode opens and shows you are signed in.",
+        fallback: "Install blocked by admin rights? Flag your host, or pair up with a friend for now.",
+        links: [["Download ILMUcode", LINKS.ilmucode, "ilmucode.svg"]],
+        tick: "ILMUcode launches and I am signed in, or I am sharing with a friend" },
       { id: "node-git", title: "Get Node.js and Git",
         do: "Node.js lets your app run. Git keeps a history of your work. Windows: run both installers and click through with the defaults. Mac: install Node.js, then open Terminal and run xcode-select --install to get Git.",
         ready: "Both installs finished. The coach confirms they work at the Firewall.",
@@ -158,23 +171,15 @@ const LEVELS = [
         links: [["Sign up for Vercel", LINKS.vercel, "vercel.svg"]],
         tick: "Vercel works, or I will use screenshot evidence" },
     ],
-    clear: "All five ticked, each one true or on its plan B.",
+    clear: "All six ticked, each one true or on its plan B.",
   },
   {
     id: "1-3", world: 1, short: "BASE CAMP",
     kicker: "SET UP YOUR PROJECT",
     title: "Set up base camp.",
-    lead: "Make a home for your app and invite the AI coach in. The coach does the terminal checks with you in the next stage, so no typing commands yet.",
+    lead: "Make a home for your app and open it in ILMUcode. The coach does the terminal checks with you in the next stage, so no typing commands yet.",
     blocks: [
       { type: "quests" },
-      { type: "table", title: "HOTKEYS",
-        head: ["OPEN", "WINDOWS", "MAC"],
-        rows: [
-          ["Files", "Ctrl+Shift+E", "Cmd+Shift+E"],
-          ["Terminal", "Ctrl+J", "Cmd+J"],
-          ["Extensions", "Ctrl+Shift+X", "Cmd+Shift+X"],
-          ["Command palette", "Ctrl+Shift+P", "Cmd+Shift+P"],
-        ] },
       { type: "warn", title: "DEFEND · RULE ZERO",
         text: "If you cannot say what a command does, do not run it. Ask your host first. And no passwords or keys in the AI chat, ever." },
     ],
@@ -184,36 +189,30 @@ const LEVELS = [
         ready: "Your empty project folder exists.",
         fallback: "No idea yet? Call it my-first-app. You can rename it later.",
         tick: "My project folder exists" },
-      { id: "open", title: "Open the folder in your editor",
-        do: "In the editor, go to File, then Open Folder, and pick your project folder. If it asks whether you trust this folder, say yes. It is yours.",
-        ready: "Your folder name shows at the top of the Files panel.",
-        fallback: "Only a single file opened? Go to File, then Open Folder, and pick the folder itself.",
-        tick: "My folder is open in the editor" },
-      { id: "kilo", title: "Add Kilo Code",
-        do: "Open Extensions, search for Kilo Code and install it. This is the AI coach that can read and write files in your folder.",
-        ready: "The Kilo Code icon appears in the side bar.",
-        fallback: "Search shows nothing? Use the Kilo Code button on this quest.",
-        links: [["Kilo Code for VS Code", LINKS.kilo, "kilo.svg"]],
-        tick: "Kilo Code is in my side bar, or I am sharing with a friend" },
+      { id: "open", title: "Open the folder in ILMUcode",
+        do: "In ILMUcode, choose Open folder and pick your project folder. If it asks whether you trust this folder, say yes. It is yours.",
+        ready: "ILMUcode shows your folder name as the project.",
+        fallback: "Opened the wrong place? Choose Open folder again and pick the project folder itself.",
+        tick: "My folder is open in ILMUcode" },
     ],
-    clear: "All three ticked, each one true or on its plan B.",
+    clear: "Both ticked, each one true or on its plan B.",
   },
   {
     id: "1-4", world: 1, short: "BOSS", boss: true,
     kicker: "BOSS STAGE · WAKE UP THE COACH",
     title: "The Firewall.",
-    lead: "Kilo Code needs an AI model to think with. Once it has one, you paste the start prompt and the coach scans your laptop. Nobody gets past the Firewall until Node, npm and Git all check out.",
+    lead: "ILMUcode comes with its own AI model, ILMU-GLM. Say hello, then paste the start prompt and the coach scans your laptop. Nobody gets past the Firewall until Node, npm and Git all check out.",
     quests: [
-      { id: "model", title: "Connect a model",
-        do: "Open Kilo Code, sign in to it, and choose a model from the menu at the bottom of the chat. Pick a free one, or whichever your host tells you.",
-        ready: "You type a quick hello and it replies without a key or billing error.",
-        fallback: "Already pay for an AI coding helper that can open your folder and run commands? That works too. If your host hands out a provider key, add it in Kilo Code settings under Providers.",
-        tick: "Kilo Code replies to me" },
+      { id: "model", title: "Say hello to the coach",
+        do: "Start a new task in ILMUcode with your project folder selected. Keep the ILMU-GLM model it picks and type a quick hello.",
+        ready: "It replies without a credit or billing error.",
+        fallback: "Credit error? Check the code from your host is redeemed in ILMU Console, then try again.",
+        tick: "ILMUcode replies to me" },
       { id: "boot", title: "Paste the start prompt",
-        do: "Copy the start prompt below and paste it into the Kilo Code chat. Not a chat website: those cannot see your folder.",
+        do: "Copy the start prompt below and paste it into the ILMUcode chat. Not a chat website: those cannot see your folder.",
         ready: "The coach asks if it may run node -v, npm -v and git --version.",
-        fallback: "Coach says it cannot see files? Turn on file access in Kilo Code and paste again.",
-        tick: "The start prompt is in Kilo Code" },
+        fallback: "Coach says it cannot see files? Check your project folder is the one selected, start a new task and paste again.",
+        tick: "The start prompt is in ILMUcode" },
       { id: "gate", title: "Get through the Firewall",
         do: "Allow the three checks. They only print version numbers. Give your real name and email when the coach sets up Git. If something is missing, it helps you install it and checks again.",
         ready: "The coach shows OK for Node, npm, Git and your Git name.",
@@ -227,17 +226,17 @@ const LEVELS = [
     ],
     blocks: [
       { type: "copy", title: "START PROMPT", label: "COPY START PROMPT", text: PROMPTS.start,
-        hint: "Goes into Kilo Code, not a chat website." },
-      { type: "warn", title: "DEFEND · A KEY IS A PASSWORD",
-        text: "If you use an API key, it lives in Kilo Code settings only. Never in the chat, a screenshot, a slide or any project file. Once a key is pushed to GitHub, treat it as stolen, even if you delete it later." },
+        hint: "Goes into ILMUcode, not a chat website." },
+      { type: "warn", title: "DEFEND · A CODE IS A PASSWORD",
+        text: "Your credit code and any API key are secrets. Redeem them in ILMU Console only. Never in the chat, a screenshot, a slide or any project file. Once a key is pushed to GitHub, treat it as stolen, even if you delete it later." },
       { type: "table", title: "HOST CHECKLIST",
         head: ["CHECK", "LOOKS GOOD", "IF NOT"],
         rows: [
-          ["Folder", "Files panel shows the project folder", "Open the folder again"],
-          ["Coach access", "The coach can list the folder", "Turn on file access in Kilo Code"],
+          ["Folder", "ILMUcode shows the project folder", "Open the folder again"],
+          ["Coach access", "The coach can list the folder", "Select the folder and start a new task"],
           ["Node, npm, Git", "Each shows a version number", "Install, new terminal, check again"],
           ["Git name", "Real name and email set", "Ask the coach to set them again"],
-          ["Model", "Kilo Code replies", "Sign in again or switch model"],
+          ["Model", "ILMUcode replies", "Sign in again and check the credit"],
         ] },
     ],
     clear: "The coach replies, every Firewall check says OK with your Git name set, and someone cleared you.",
@@ -248,27 +247,27 @@ const LEVELS = [
     id: "2-1", world: 2, short: "WORD DOJO",
     kicker: "LEARN THE LINGO",
     title: "Learn the lingo.",
-    lead: "Flip these while the coach interviews you. One big idea first: AI tools differ by what they can see. The more they see, the more they can do.",
+    lead: "Flip these before you plan. One big idea first: AI tools differ by what they can see. The more they see, the more they can do.",
     blocks: [
       { type: "table", title: "KINDS OF AI HELPER",
         head: ["HELPER", "CAN SEE", "GOOD AT"],
         rows: [
           ["Chatbot in a browser", "Only what you paste in", "Ideas and explanations"],
           ["Autocomplete in the editor", "The file you are typing in", "Finishing a line or two"],
-          ["Coding agent (Kilo Code)", "Your whole folder, when you allow it", "Changing many files and running commands"],
+          ["Coding agent (ILMUcode)", "Your whole folder, when you allow it", "Changing many files and running commands"],
         ] },
       { type: "glossary", title: "WORD CARDS",
         items: [
-          ["EDITOR", "Your workshop. Files on the left, code in the middle, terminal at the bottom, coach on the side."],
+          ["ILMUCODE", "Your workshop today. Your folder, the AI coach, a terminal and a preview, all in one app."],
           ["TERMINAL", "Where you type commands for your computer instead of clicking."],
           ["CODING AGENT", "An AI that can open, write and test files in your folder, but only with your yes."],
-          ["MODEL", "The AI brain doing the thinking. Different models, different strengths."],
+          ["MODEL", "The AI brain doing the thinking. ILMUcode runs on ILMU-GLM, hosted in Malaysia."],
           ["PROVIDER", "The company that runs the model and lets you use it."],
           ["API KEY", "A secret code that bills a provider. Guard it like your bank PIN."],
           ["TOKEN", "A piece of a word. AI usage is measured in tokens."],
           ["PROMPT", "What you tell the AI. Good prompts say the goal, the limits and how to check it."],
           ["CONTEXT", "Everything the AI can see right now. If it is not in context, the AI does not know it."],
-          ["SPEC", "Your plan in writing: who it is for, what it does, how it looks, how to test it."],
+          ["BRIEF", "Your idea on one page: the problem, who it is for and what it does. Apexelerate writes it from your answers."],
           ["MISSION CARD", "One bite-sized task: the goal, the limits, and a test you can do yourself."],
           ["LOCALHOST", "Your laptop pretending to be a website. Only you can open it."],
           ["REPO", "Your project plus its full history of saves. GitHub stores a copy online."],
@@ -278,7 +277,7 @@ const LEVELS = [
     ],
     quiz: [
       { q: "Which helper can open every file in your project and run commands when you allow it?",
-        options: ["A chatbot in a browser", "Autocomplete in the editor", "A coding agent like Kilo Code"],
+        options: ["A chatbot in a browser", "Autocomplete in the editor", "A coding agent like ILMUcode"],
         answer: 2, explain: "Coding agents work across your folder, with your permission." },
       { q: "Your app runs at localhost. Can your friend open that link on their phone?",
         options: ["Yes", "No, localhost is only my laptop"],
@@ -288,9 +287,9 @@ const LEVELS = [
   },
   {
     id: "2-2", world: 2, short: "WHY PLAN",
-    kicker: "WHY THE COACH ASKS FIRST",
+    kicker: "SHAPE YOUR IDEA",
     title: "Plan first, code second.",
-    lead: "The coach will ask you questions for a while before it writes any code. That is on purpose. Your answers become the plan, and the plan lives in files.",
+    lead: "Before any code, shape your idea on Apexelerate: five simple questions, about five minutes. Your answers become a brief, and in the next stage the brief goes into files.",
     blocks: [
       { type: "table", title: "PROMPT-AND-PRAY VS PLAN-FIRST",
         head: ["PROMPT-AND-PRAY", "PLAN-FIRST"],
@@ -303,7 +302,21 @@ const LEVELS = [
       { type: "rule", title: "CORE RULE · SAVE TO DISK",
         text: "The chat forgets. Your files remember." },
       { type: "note", title: "PRO TIP",
-        text: "Answer each question properly, in Malay or English. Be clear about who will use your app. Apps built for \"everyone\" usually end up useful to no one." },
+        text: "Answer each question properly. Be clear about who will use your app. Apps built for \"everyone\" usually end up useful to no one." },
+      { type: "quests" },
+    ],
+    quests: [
+      { id: "apex-brief", title: "Shape your idea on Apexelerate",
+        do: "Open Apexelerate and press Start my idea. Pick the kind of problem, choose Quick, and answer the five questions. No account needed.",
+        ready: "Apexelerate shows your brief and the instructions for an AI builder.",
+        fallback: "No idea yet? Pick Student life or Events and community and solve something you saw this week.",
+        links: [["Open Apexelerate", LINKS.apexelerate, "apexelerate.svg"]],
+        tick: "My brief is ready on Apexelerate" },
+      { id: "apex-keep", title: "Keep the tab open",
+        do: "Leave Apexelerate open. In the next stage you copy the brief and the builder instructions into ILMUcode.",
+        ready: "You can see your brief on screen.",
+        fallback: "Closed it? It saves on this device. Open Apexelerate again and go to My projects.",
+        tick: "My brief is still open" },
     ],
     quiz: [
       { q: "Which opening keeps YOU in control of what gets built?",
@@ -313,17 +326,22 @@ const LEVELS = [
         options: ["In the chat history", "In files in my project folder"],
         answer: 1, explain: "Save to disk. Files survive when chats get too long." },
     ],
-    clear: "You know why the plan goes into files, and why the coach asks before it builds.",
+    clear: "Your idea is a clear brief, and you know why the plan goes into files.",
   },
   {
     id: "2-3", world: 2, short: "MAP ROOM",
     kicker: "YOUR PLAN FILES",
     title: "Read the map before you move.",
-    lead: "The coach turns your answers into a handful of plan files plus your first Mission Card. You only approve one card at a time, not the whole plan.",
+    lead: "Hand your Apexelerate brief to the coach. It saves the brief, then turns it into a handful of plan files plus your first Mission Card. You only approve one card at a time, not the whole plan.",
     blocks: [
+      { type: "copy", title: "PLAN PROMPT", label: "COPY PLAN PROMPT", text: PROMPTS.plan,
+        hint: "Paste into ILMUcode, then paste your Apexelerate brief and builder instructions right under it and send." },
+      { type: "note", title: "WHY NOT BUILD IT ALL AT ONCE?",
+        text: "Apexelerate's builder instructions describe the whole app. The plan prompt makes the coach split them into Mission Cards, so you can test each piece before the next one." },
       { type: "table", title: "FILES THE COACH WRITES",
         head: ["FILE", "HOLDS"],
         rows: [
+          ["docs/idea.md", "Your Apexelerate brief, exactly as you pasted it"],
           ["docs/brief.md", "Who it is for, the one main feature, what we skip today"],
           ["docs/stack.md", "How it is built and where its data is kept"],
           ["docs/style.md", "Colours, fonts, layout, and how it looks on a phone"],
@@ -350,9 +368,9 @@ const LEVELS = [
     ],
     quests: [
       { id: "plan-written", title: "Get your plan written",
-        do: "Keep answering until the coach has created the docs files and missions/01.",
-        ready: "The docs folder and one Mission Card show in your Files panel.",
-        fallback: "Coach stalled? Type: Please write the plan files now using my answers.",
+        do: "Paste the plan prompt with your brief under it. Answer any question the coach asks until it has created the docs files and missions/01.",
+        ready: "The docs folder, including docs/idea.md, and one Mission Card show in your folder.",
+        fallback: "Coach stalled? Type: Please write the plan files now from docs/idea.md.",
         tick: "My plan files and Mission Card 01 exist" },
       { id: "one-sentence", title: "Explain Mission Card 01 in one breath",
         do: "Read the card, then say out loud in one sentence what it will build.",
@@ -416,7 +434,7 @@ const LEVELS = [
     lead: "Long chats make AI forget things. Your files never do. Every time a mission is done, the coach writes it into docs/savefile.md, so any new chat can load your save.",
     blocks: [
       { type: "copy", title: "CONTINUE PROMPT", label: "COPY CONTINUE PROMPT", text: PROMPTS.resume,
-        hint: "Paste into a new Kilo Code chat when the old one gets slow or forgetful, or when you come back another day." },
+        hint: "Paste into a new ILMUcode task when the old one gets slow or forgetful, or when you come back another day." },
       { type: "rule", title: "CORE RULE · SAVE TO DISK",
         text: "The chat forgets. Your files remember." },
     ],
@@ -434,7 +452,7 @@ const LEVELS = [
     lead: "Hackers test systems by attacking them. Do the same to your app. After each mission, the red team prompt makes the coach hunt for problems in what it just built, instead of telling you it is perfect.",
     blocks: [
       { type: "copy", title: "RED TEAM PROMPT", label: "COPY RED TEAM PROMPT", text: PROMPTS.review,
-        hint: "Paste into Kilo Code right after a mission is built." },
+        hint: "Paste into ILMUcode right after a mission is built." },
       { type: "table", title: "THREE POSSIBLE RESULTS",
         head: ["RESULT", "YOUR MOVE"],
         rows: [
@@ -455,7 +473,7 @@ const LEVELS = [
     ],
     quests: [
       { id: "mirror-run", title: "Red team your mission",
-        do: "Paste the red team prompt into Kilo Code after Mission Card 01 is built.",
+        do: "Paste the red team prompt into ILMUcode after Mission Card 01 is built.",
         ready: "You got a result: SECURE, PATCH or REBUILD.",
         fallback: "Coach starts editing code? Stop it and type: result only, no code changes.",
         tick: "I ran the red team and acted on the result" },
@@ -611,8 +629,9 @@ const LEVELS = [
     id: "4-5", world: 4, short: "FINAL", boss: true, final: true,
     kicker: "FINAL STAGE · PITCH IT",
     title: "One-minute pitch.",
-    lead: "Put your app on screen and pitch it out loud in about a minute. Then pick the highest level you honestly reached today and set your next quest.",
+    lead: "Shape your story in Apexelerate's Pitch studio, then put your app on screen and pitch it out loud in about a minute. Finally, pick the highest level you honestly reached today and set your next quest.",
     blocks: [
+      { type: "quests" },
       { type: "list", title: "YOUR ONE-MINUTE PITCH", ordered: true,
         items: [
           "Who did you build this for?",
@@ -622,9 +641,22 @@ const LEVELS = [
           "What would you add next?",
         ] },
     ],
+    quests: [
+      { id: "pitch-studio", title: "Build your pitch on Apexelerate",
+        do: "Open Pitch studio on Apexelerate and work through it one slide at a time, using your brief and your project blurb.",
+        ready: "You have a short story for your app: the problem, who it helps, and what it does.",
+        fallback: "Short on time? Answer the five pitch questions below instead.",
+        links: [["Open Pitch studio", LINKS.apexPitch, "apexelerate.svg"]],
+        tick: "My pitch is ready" },
+      { id: "pitched", title: "Pitch it out loud",
+        do: "Put your app on screen and pitch it in about a minute to your host, a friend or the room.",
+        ready: "Someone heard your pitch and saw your app.",
+        fallback: "Nervous? Pitch to one friend first. That counts.",
+        tick: "I pitched my app" },
+    ],
     ranks: [
       ["SET UP", "My tools work and the coach ran its Firewall check."],
-      ["PLAN", "My plan files exist and I approved Mission Card 01."],
+      ["PLAN", "My Apexelerate brief became plan files and I approved Mission Card 01."],
       ["BUILD", "Mission Card 01 is built and I opened the preview."],
       ["DEFEND", "I tested the main feature myself and logged it in my save file."],
       ["SHIP", "My code is on GitHub, and it is live or I have a recording."],
