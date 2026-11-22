@@ -3,15 +3,33 @@
 import { TextReveal } from "@/components/shared/TextReveal";
 import { useCms } from "@/components/cms/CmsGate";
 
-const verbs = [
-  { word: "BUILDING", desc: "web prototypes and local tools" },
-  { word: "LEARNING", desc: "Computer Science at UTM Kuala Lumpur" },
-  { word: "EXPLORING", desc: "CTFs, AI agents & digital forensics" },
-  { word: "CREATING", desc: "photography, talks & community events" },
+const now = [
+  { word: "LEADING", desc: "HackDev MY as CEO" },
+  { word: "REPRESENTING", desc: "Cyberjaya as a Youth Ambassador" },
+  { word: "BUILDING", desc: "Rooted, the startup I co-founded" },
+  { word: "HOSTING", desc: "the first Claude Impact Lab, December 2026" },
+];
+
+const story = [
+  {
+    when: "AGE 15",
+    title: "Into cybersecurity",
+    body: "I started in cybersecurity at 15. I competed in CTFs and took part in operations with DragonForce, including Ops Badai.",
+  },
+  {
+    when: "AGE 18",
+    title: "The startup road",
+    body: "Two days after my last SPM paper, I set off with my mentor Matt Kamil, co-founder of Aphelia. We travelled across Malaysia to meet the CEOs and founders of STEM startups.",
+  },
+  {
+    when: "APRIL 2026",
+    title: "Taking the lead at HackDev",
+    body: "I took over HackDev when it had 150 people. Three months later it had grown to 2,000, making it the largest student-led cybersecurity community.",
+  },
 ];
 
 /**
- * Personal statement — no résumé boilerplate, just what's true.
+ * Who I am right now, then the road that got me here.
  */
 export function About() {
   const { site } = useCms();
@@ -29,7 +47,7 @@ export function About() {
         {site.fullName}
       </TextReveal>
       <TextReveal as="p" delay={0.12} className="mt-4 text-[0.6rem] tracking-[0.35em] text-paper/50 md:text-xs">
-        COMPUTER SCIENCE STUDENT / COMMUNITY LEADER
+        CEO, HACKDEV MY / YOUTH AMBASSADOR, CYBERJAYA / CO-FOUNDER, ROOTED
       </TextReveal>
 
       <div className="mt-12 max-w-3xl">
@@ -38,8 +56,8 @@ export function About() {
         </TextReveal>
       </div>
 
-      <div className="mt-20 grid grid-cols-1 gap-8 md:grid-cols-2">
-        {verbs.map((v, i) => (
+      <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2">
+        {now.map((v, i) => (
           <TextReveal key={v.word} delay={0.05 * i}>
             <div className="flex items-baseline gap-4 border-b border-white/10 py-4">
               <span className="font-display text-3xl text-paper md:text-5xl">{v.word}</span>
@@ -48,6 +66,22 @@ export function About() {
           </TextReveal>
         ))}
       </div>
+
+      <TextReveal as="p" className="mt-28 font-display text-xs tracking-[0.4em] text-paper/60">
+        THE STORY SO FAR
+      </TextReveal>
+      <ol className="mt-10 border-l border-white/15">
+        {story.map((s, i) => (
+          <li key={s.when} className="relative pb-14 pl-8 last:pb-0 md:pl-12">
+            <span className="absolute -left-[5px] top-2 h-[9px] w-[9px] rounded-full bg-paper" aria-hidden="true" />
+            <TextReveal delay={0.05 * i}>
+              <p className="font-display text-xs tracking-[0.35em] text-paper/50">{s.when}</p>
+              <h3 className="mt-3 font-display text-2xl tracking-[0.05em] text-paper md:text-4xl">{s.title}</h3>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-paper/70 md:text-lg">{s.body}</p>
+            </TextReveal>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

@@ -5,9 +5,9 @@ export const site = {
   domain: "adiefalsyarif.com",
   descriptors: "COMPUTER SCIENCE / CYBERSECURITY / PHOTOGRAPHY",
   intro:
-    "Computer Science diploma student at UTM Kuala Lumpur. I lead HackDev MY and build projects across technology, cybersecurity and creative work.",
+    "CEO of HackDev MY, Youth Ambassador of Cyberjaya and co-founder of Rooted. Next month I'm hosting the first Claude Impact Lab.",
   about:
-    "I study Computer Science at UTM Kuala Lumpur (CGPA 3.81) and lead HackDev MY, a community of more than 2,000 members. As National KD University Hubs Lead at KrackedDevs, I help connect university ambassadors and plan campus programmes. I build web demos, explore cybersecurity and AI, and create photography and video work.",
+    "I'm CEO of HackDev MY, a Youth Ambassador of Cyberjaya and co-founder of the startup Rooted. I also study Computer Science at UTM Kuala Lumpur and serve as National KD University Hubs Lead at KrackedDevs. Next month I'm hosting the first Claude Impact Lab.",
   // "prefers-reduced-motion" fallback: inject in layout
 };
 

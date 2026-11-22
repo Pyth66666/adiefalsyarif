@@ -42,7 +42,7 @@ export function ProjectExplorer() {
           <AnimatePresence mode="wait" initial={false}>
             {images.length ? <motion.img key={active.id + frame} src={images[frame] ?? images[0]} alt={active.title + " preview"}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .15 }} />
-              : <motion.span key={active.id} className="project-preview-number" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{active.index}</motion.span>}
+              : <motion.span key={active.id} className="project-preview-number" data-n={active.index} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{active.index}</motion.span>}
           </AnimatePresence>
         </div>
         {images.length > 1 && <div className="preview-scrubber" aria-label="Project preview images">{images.map((_, i) =>
