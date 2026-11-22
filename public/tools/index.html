@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Everyday tools for PDFs, photos, business cards and text that run in your browser. Nothing is uploaded." />
+  <title>Utility Hub</title>
+  <link rel="preload" href="vendor/fonts/bodoni-moda-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="vendor/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+</head>
+<body class="on-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <aside class="sidebar is-home" aria-label="Tools">
+    <a class="brand" href="#/" aria-label="Utility Hub, all tools">
+      <svg class="brand-mark" data-rosette="mark"></svg>
+      <span class="brand-name">Utility Hub</span>
+    </a>
+
+    <div class="sidebar-search">
+      <label class="visually-hidden" for="tool-search">Search tools</label>
+      <span class="input-wrap">
+        <input
+          id="tool-search"
+          class="search-input"
+          type="search"
+          placeholder="Search tools"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="search-clear" class="btn-text btn-icon clear-search" type="button" hidden aria-label="Clear search">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+          </svg>
+        </button>
+      </span>
+      <p id="search-count" class="visually-hidden" aria-live="polite"></p>
+    </div>
+
+    <nav aria-label="Tool list">
+      <ul id="tool-list" class="tool-list"></ul>
+    </nav>
+    <p id="empty-state" class="sidebar-empty" hidden>
+      <span id="empty-message">No tools match that search.</span>
+      <span class="sidebar-empty-hint">Try a different word.</span>
+    </p>
+  </aside>
+
+  <div class="content">
+    <main id="main">
+      <!-- Home view: the landing page -->
+      <section id="home-view" class="view home" aria-labelledby="home-title">
+        <header class="home-bar">
+          <a class="brand" href="#/" aria-label="Utility Hub, home">
+            <svg class="brand-mark" data-rosette="mark"></svg>
+            <span class="brand-name">Utility Hub</span>
+          </a>
+        </header>
+
+        <div class="hero">
+          <div class="hero-text">
+            <h1 id="home-title">Your files stay on this device.</h1>
+            <p class="hero-lead">
+              Everyday tools for PDFs, photos, business cards and text. They run in this
+              browser, so nothing is uploaded and they keep working offline.
+            </p>
+            <div class="hero-search">
+              <label class="hero-search-label" for="home-search">Find a tool</label>
+              <span class="input-wrap">
+                <input
+                  id="home-search"
+                  class="search-input hero-search-input"
+                  type="search"
+                  placeholder="Try &ldquo;merge PDF&rdquo; or &ldquo;contact&rdquo;"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </span>
+              <p id="home-search-count" class="hero-search-count" aria-live="polite"></p>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <svg class="rosette" data-rosette="hero"></svg>
+          </figure>
+        </div>
+
+        <section class="directory" aria-labelledby="directory-title">
+          <h2 id="directory-title" class="visually-hidden">All tools</h2>
+          <ul id="home-group-list" class="home-tools" aria-label="Tools"></ul>
+          <p id="home-empty" class="directory-empty" hidden></p>
+        </section>
+      </section>
+
+      <!-- Active tool view -->
+      <section id="tool-view" class="view" hidden aria-labelledby="tool-title">
+        <div class="narrow-nav">
+          <button id="back-btn" class="btn btn-text back-link" type="button" hidden>All tools</button>
+        </div>
+        <div class="tool-head">
+          <h1 id="tool-title" tabindex="-1"></h1>
+          <p id="tool-desc" class="tool-lead"></p>
+        </div>
+        <div id="tool-mount" class="tool-mount"></div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <p class="sidebar-caption">
+        Runs in your browser. Files never leave this device.
+        <span id="network-watch"></span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Shared drop / file-picker surface, reused by every tool -->
+  <template id="dropzone-template">
+    <div class="dropzone" tabindex="0" role="button" aria-label="Choose files or drop them here">
+      <input type="file" class="dropzone-input" hidden />
+      <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 16V4m0 0L8 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke-linecap="round" />
+      </svg>
+      <p class="dropzone-title">Drop a file here</p>
+      <p class="dropzone-hint">or <span class="dropzone-browse">choose from your device</span></p>
+      <p class="dropzone-meta"></p>
+    </div>
+  </template>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

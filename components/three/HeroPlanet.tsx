@@ -49,12 +49,12 @@ const surface = /* glsl */`
     vec3 n = normalize(vWorldNormal);
     float light = dot(n, sunDir);
     float dayMix = smoothstep(-0.12, 0.28, light);
-    vec3 color = texture2D(map, vUv).rgb * (0.035 + max(light, 0.0) * 1.3);
+    vec3 color = texture2D(map, vUv).rgb * (0.085 + max(light, 0.0) * 1.25);
     if (hasNight) color += texture2D(nightMap, vUv).rgb * vec3(1.0, 0.82, 0.55) * 1.6 * (1.0 - dayMix);
     vec3 halfDir = normalize(sunDir + vViewDir);
     color += pow(max(dot(n, halfDir), 0.0), 220.0) * specular * dayMix;
     float fresnel = pow(1.0 - max(dot(n, vViewDir), 0.0), 3.0);
-    color += rimColor * fresnel * rimStrength * (0.15 + dayMix * 0.6);
+    color += rimColor * fresnel * rimStrength * (0.4 + dayMix * 0.6);
     gl_FragColor = vec4(color, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -195,7 +195,9 @@ function Planet({ stop, index, animate, nightMap }: { stop: Stop; index: number;
     if (!visible) return;
     const worldWidth = worldHeight * (width / height);
     const radius = (worldHeight * stop.size * (compact ? .42 : 1)) / 2;
-    const side = compact ? 1.1 : stop.side;
+    // On desktop keep at least 90% of each disc inside the screen, so no planet reads as a cut-off half-disc.
+    const maxSide = 0.5 + (worldWidth / 2 - radius * 0.9) / worldWidth;
+    const side = compact ? 1.1 : Math.min(stop.side, maxSide);
     group.current.position.set((side - .5) * worldWidth, -(screenY / height - .5) * worldHeight, 0);
     group.current.scale.setScalar(radius);
     if (animate) spin.current += Math.min(delta, .05) * (stop.kind === "jupiter" || stop.kind === "saturn" ? .07 : .035);

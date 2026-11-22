@@ -80,3 +80,63 @@ export function playJump() {
   const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.45, t + .45); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
   src.connect(band).connect(g).connect(master); src.start(t);
 }
+
+/**
+ * Background space ambience for every page: a slow dark drone, a soft wind wash,
+ * and sparse sci-fi pings and sweeps. Synthesized, so there are no audio files to ship.
+ */
+let ambience: { stop: () => void } | null = null;
+const PING_NOTES = [110, 146.8, 164.8, 220, 246.9, 293.7]; // D-minor-ish, low and spacious
+
+export function startAmbience() {
+  if (!ctx || !master || ambience) return;
+  const c = ctx; const t = c.currentTime;
+  const out = c.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.22, t + 5); out.connect(master);
+
+  // Drone: detuned low saws through a filter that breathes slowly.
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; lp.Q.value = 5; lp.connect(out);
+  const drone = [36.7, 36.9, 55.1].map((f, i) => {
+    const o = c.createOscillator(); o.type = i === 2 ? "triangle" : "sawtooth"; o.frequency.value = f;
+    const g = c.createGain(); g.gain.value = i === 2 ? 0.35 : 0.14; o.connect(g).connect(lp); o.start(t); return o;
+  });
+  const lfo = c.createOscillator(); lfo.frequency.value = 0.04; const lfoGain = c.createGain(); lfoGain.gain.value = 180;
+  lfo.connect(lfoGain).connect(lp.frequency); lfo.start(t);
+
+  // Wind: band-passed noise that drifts in and out.
+  const wind = c.createBufferSource(); wind.buffer = noiseBuffer(8); wind.loop = true;
+  const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.6;
+  const windGain = c.createGain(); windGain.gain.value = 0.06;
+  const windLfo = c.createOscillator(); windLfo.frequency.value = 0.07; const windLfoGain = c.createGain(); windLfoGain.gain.value = 0.05;
+  windLfo.connect(windLfoGain).connect(windGain.gain); windLfo.start(t);
+  wind.connect(bp).connect(windGain).connect(out); wind.start(t);
+
+  // Sparse pings: a sine that glides up and fades, at irregular intervals.
+  let timer = 0; let stopped = false;
+  const ping = () => {
+    if (stopped || !ctx || !master) return;
+    const now = ctx.currentTime; const f0 = PING_NOTES[Math.floor(Math.random() * PING_NOTES.length)] * 2;
+    const o = ctx.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * 1.5, now + 0.9);
+    const g = ctx.createGain(); envelope(g, now, 0.12, 0.25, 1.6);
+    const echo = ctx.createDelay(); echo.delayTime.value = 0.32; const fb = ctx.createGain(); fb.gain.value = 0.35;
+    o.connect(g); g.connect(master); g.connect(echo); echo.connect(fb).connect(echo); echo.connect(master);
+    o.start(now); o.stop(now + 2.2);
+    timer = window.setTimeout(ping, 4000 + Math.random() * 7000);
+  };
+  // Occasional hyperspace-style sweep, rarer than the pings.
+  const sweep = () => {
+    if (stopped) return;
+    if (ctx && master) playJump();
+    sweepTimer = window.setTimeout(sweep, 30000 + Math.random() * 30000);
+  };
+  let sweepTimer = window.setTimeout(sweep, 12000);
+  timer = window.setTimeout(ping, 2500);
+
+  ambience = { stop: () => {
+    stopped = true; window.clearTimeout(timer); window.clearTimeout(sweepTimer);
+    const n = c.currentTime; out.gain.setTargetAtTime(0, n, 0.8);
+    [...drone, lfo, windLfo, wind].forEach(s => { try { s.stop(n + 3); } catch { /* already stopped */ } });
+    ambience = null;
+  } };
+}
+export function stopAmbience() { ambience?.stop(); }
