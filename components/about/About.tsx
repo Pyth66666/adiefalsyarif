@@ -7,29 +7,11 @@ const now = [
   { word: "LEADING", desc: "HackDev MY as CEO" },
   { word: "REPRESENTING", desc: "Cyberjaya as a Youth Ambassador" },
   { word: "BUILDING", desc: "Rooted, the startup I co-founded" },
-  { word: "HOSTING", desc: "the first Claude Impact Lab, December 2026" },
-];
-
-const story = [
-  {
-    when: "AGE 15",
-    title: "Into cybersecurity",
-    body: "I started in cybersecurity at 15. I competed in CTFs and took part in operations with DragonForce, including Ops Badai.",
-  },
-  {
-    when: "AGE 18",
-    title: "The startup road",
-    body: "Two days after my last SPM paper, I set off with my mentor Matt Kamil, co-founder of Aphelia. We travelled across Malaysia to meet the CEOs and founders of STEM startups.",
-  },
-  {
-    when: "APRIL 2026",
-    title: "Taking the lead at HackDev",
-    body: "I took over HackDev when it had 150 people. Three months later it had grown to 2,000, making it the largest student-led cybersecurity community.",
-  },
+  { word: "HOSTING", desc: "the first Claude Impact Lab (in progress)" },
 ];
 
 /**
- * Who I am right now, then the road that got me here.
+ * Who I am right now. The origin story lives in the BUILD world.
  */
 export function About() {
   const { site } = useCms();
@@ -67,21 +49,6 @@ export function About() {
         ))}
       </div>
 
-      <TextReveal as="p" className="mt-28 font-display text-xs tracking-[0.4em] text-paper/60">
-        THE STORY SO FAR
-      </TextReveal>
-      <ol className="mt-10 border-l border-white/15">
-        {story.map((s, i) => (
-          <li key={s.when} className="relative pb-14 pl-8 last:pb-0 md:pl-12">
-            <span className="absolute -left-[5px] top-2 h-[9px] w-[9px] rounded-full bg-paper" aria-hidden="true" />
-            <TextReveal delay={0.05 * i}>
-              <p className="font-display text-xs tracking-[0.35em] text-paper/50">{s.when}</p>
-              <h3 className="mt-3 font-display text-2xl tracking-[0.05em] text-paper md:text-4xl">{s.title}</h3>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-paper/70 md:text-lg">{s.body}</p>
-            </TextReveal>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { TextReveal } from "@/components/shared/TextReveal";
+import { StorySoFar } from "./StorySoFar";
 import { ProjectExplorer } from "./ProjectExplorer";
 import { CyberMap } from "./CyberMap";
 import { HackDev } from "./HackDev";
@@ -52,6 +53,7 @@ export function BuildWorld() {
         </motion.div>
       </section>
 
+      <StorySoFar />
       <ProjectExplorer />
       <CyberMap />
       <HackDev />

@@ -562,8 +562,8 @@ html { font-synthesis-weight: none; }
    ===================================================================== */
 
 /* 1. Deck plates */
-:is(#projects, #cybermap, #hackdev, #timeline, #create > section:first-child, #gallery, #collection, #lab, #about, #contact) { position:relative; }
-:is(#projects, #cybermap, #hackdev, #timeline, #create > section:first-child, #gallery, #collection, #lab, #about, #contact)::before {
+:is(#story, #projects, #cybermap, #hackdev, #timeline, #create > section:first-child, #gallery, #collection, #lab, #about, #contact) { position:relative; }
+:is(#story, #projects, #cybermap, #hackdev, #timeline, #create > section:first-child, #gallery, #collection, #lab, #about, #contact)::before {
   display:block; margin-bottom:34px; padding:0 0 9px 18px; border-bottom:1px solid #22262d;
   font:15px/1 var(--font-crt), var(--font-mono), monospace; letter-spacing:.22em; color:#ffb547a6; text-shadow:0 0 6px #ffb54740;
   /* small status lamp before the text, and two rivets at the far end of the line */
@@ -572,16 +572,17 @@ html { font-synthesis-weight: none; }
     radial-gradient(circle, #3a3f47 0 2.5px, transparent 3px) right 0 bottom -4px / 8px 8px no-repeat,
     radial-gradient(circle, #3a3f47 0 2.5px, transparent 3px) right 14px bottom -4px / 8px 8px no-repeat;
 }
-#projects::before { content:"DECK 01 — PROJECT ARCHIVE"; }
-#cybermap::before { content:"DECK 02 — NAVIGATION"; }
-#hackdev::before { content:"DECK 03 — CREW QUARTERS / HACKDEV"; }
-#timeline::before { content:"DECK 04 — MISSION LOG"; }
-#create > section:first-child::before { content:"DECK 05 — OBSERVATION"; position:absolute; top:96px; left:clamp(24px,2.5vw,40px); right:clamp(24px,2.5vw,40px); }
-#gallery::before { content:"DECK 06 — DARKROOM"; }
-#collection::before { content:"DECK 07 — CARGO / COLLECTED"; }
-#lab::before { content:"DECK 08 — REC ROOM / ARCADE"; }
-#about::before { content:"DECK 09 — CREW FILE"; }
-#contact::before { content:"DECK 10 — COMMS"; margin-left:clamp(24px,2.5vw,40px); margin-right:clamp(24px,2.5vw,40px); padding-top:28px; }
+#story::before { content:"DECK 01 — ORIGIN"; }
+#projects::before { content:"DECK 02 — PROJECT ARCHIVE"; }
+#cybermap::before { content:"DECK 03 — NAVIGATION"; }
+#hackdev::before { content:"DECK 04 — CREW QUARTERS / HACKDEV"; }
+#timeline::before { content:"DECK 05 — MISSION LOG"; }
+#create > section:first-child::before { content:"DECK 06 — OBSERVATION"; position:absolute; top:96px; left:clamp(24px,2.5vw,40px); right:clamp(24px,2.5vw,40px); }
+#gallery::before { content:"DECK 07 — DARKROOM"; }
+#collection::before { content:"DECK 08 — CARGO / COLLECTED"; }
+#lab::before { content:"DECK 09 — REC ROOM / ARCADE"; }
+#about::before { content:"DECK 10 — CREW FILE"; }
+#contact::before { content:"DECK 11 — COMMS"; margin-left:clamp(24px,2.5vw,40px); margin-right:clamp(24px,2.5vw,40px); padding-top:28px; }
 
 /* 2. Section labels in console lettering */
 .eyebrow { font-family:var(--font-crt), var(--font-mono), monospace; font-size:16px; letter-spacing:.16em; }
