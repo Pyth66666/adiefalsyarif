@@ -9,8 +9,53 @@ export interface Project {
 // Published CMS projects take precedence over these local entries.
 export const projects: Project[] = [
   {
-    "id": "oralviu",
+    "id": "apexelerate",
     "index": "01",
+    "title": "Apexelerate",
+    "tagline": "A guided path from idea to working code, with an AI tutor that explains what you built.",
+    "category": "AI / LEARNING TOOLS",
+    "year": "2026",
+    "description": "Apexelerate walks a builder from a rough idea to a clear brief, then to a prompt for an external coding agent. After the build, it imports the GitHub repository and acts as a tutor: it explains the architecture, answers questions about the code, runs quizzes and helps debug, in English or Bahasa Melayu. A pitch studio coaches slide-by-slide for hackathon and startup pitches. It is a working MVP, not a production-hardened product.",
+    "problem": "New builders can get an AI agent to write code but often can’t explain, debug or pitch what they shipped.",
+    "solution": "Pair a structured brief and prompt builder with a source-grounded tutor and pitch coach.",
+    "technologies": [
+      "Node.js",
+      "Postgres / SQLite",
+      "Gemini API",
+      "GitHub App",
+      "Vercel"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/next",
+    "demo": "https://apexelerate.vercel.app",
+    "accent": "build"
+  },
+  {
+    "id": "anatomy-360",
+    "index": "02",
+    "title": "Anatomy 360",
+    "tagline": "A free full-body 3D anatomy atlas in the browser, now with veterinary models.",
+    "category": "EDUCATION / 3D WEB",
+    "year": "2026",
+    "description": "Anatomy 360 builds on Dr. Murat Altun’s open-source anatomy simulator, which turns the Z-Anatomy dataset into a browser viewer with 2,914 clickable structures. I added English localization, a female body, improvements to the structure browser and viewer interactions, and a separate veterinary atlas with dog, horse and cow models. It is open source for students.",
+    "problem": "Detailed anatomy models usually need heavy desktop software, which keeps them out of students’ hands.",
+    "solution": "Extend an open-source browser atlas so more students can explore human and animal anatomy for free.",
+    "technologies": [
+      "Three.js",
+      "JavaScript",
+      "3D models",
+      "Localization"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/Anatomy",
+    "demo": "https://anatomy.adiefalsyarif.my",
+    "accent": "build"
+  },
+  {
+    "id": "oralviu",
+    "index": "03",
     "title": "OralViu",
     "tagline": "A remote dental-monitoring concept with a working app demo.",
     "category": "HEALTH TECH / DORMATHON",
@@ -30,7 +75,7 @@ export const projects: Project[] = [
   },
   {
     "id": "lumio",
-    "index": "02",
+    "index": "04",
     "title": "LUMIO — Your Electricity Checker",
     "tagline": "An ImagineHack demo for analysing building electricity bills.",
     "category": "ENERGY / IMAGINEHACK",
@@ -50,7 +95,7 @@ export const projects: Project[] = [
   },
   {
     "id": "ai-cv-analysis",
-    "index": "03",
+    "index": "05",
     "title": "AI CV Analysis Prototype",
     "tagline": "A team-built recruitment research and CV-analysis demo.",
     "category": "AI / ALIBABA HACKATHON",
@@ -70,7 +115,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hydrospark",
-    "index": "04",
+    "index": "06",
     "title": "HYDROSPARK",
     "tagline": "Best Technical Concept at the UM–Cradle National Deep Tech Challenge.",
     "category": "DEEP TECH / HACKATHON",
@@ -87,7 +132,7 @@ export const projects: Project[] = [
   },
   {
     "id": "putrahack",
-    "index": "05",
+    "index": "07",
     "title": "Farm-to-Retail Traceability",
     "tagline": "A PutraHack finalist concept for transparent agricultural pricing.",
     "category": "BLOCKCHAIN / HACKATHON",
@@ -107,7 +152,7 @@ export const projects: Project[] = [
   },
   {
     "id": "cyclist-wardrobe",
-    "index": "06",
+    "index": "08",
     "title": "Cyclist Wardrobe",
     "tagline": "An independent frontend redesign prototype for a specialist cycling retailer.",
     "category": "REACT / FRONTEND PROTOTYPE",
@@ -128,7 +173,7 @@ export const projects: Project[] = [
   },
   {
     "id": "sepang-radar",
-    "index": "07",
+    "index": "09",
     "title": "F1 Sepang Radar",
     "tagline": "A motorsport community interface for tracking sightings, drivers, events, and discussion.",
     "category": "WEB / MAPS / COMMUNITY",
@@ -149,7 +194,7 @@ export const projects: Project[] = [
   },
   {
     "id": "knowledge-capture",
-    "index": "08",
+    "index": "10",
     "title": "Knowledge Capture",
     "tagline": "A local-first system for saving and finding useful written knowledge.",
     "category": "PYTHON / LOCAL TOOLS",
@@ -170,7 +215,7 @@ export const projects: Project[] = [
   },
   {
     "id": "rooted",
-    "index": "09",
+    "index": "11",
     "title": "ROOTED.MY Exploration",
     "tagline": "Exploring AI-assisted analysis of shampoo ingredients.",
     "category": "AI / PRODUCT CONCEPT",
@@ -187,7 +232,7 @@ export const projects: Project[] = [
   },
   {
     "id": "pocket-orbit",
-    "index": "10",
+    "index": "12",
     "title": "Pocket Orbit",
     "tagline": "A playable little browser game inside this portfolio.",
     "category": "WEB / INTERACTIVE",
@@ -208,7 +253,7 @@ export const projects: Project[] = [
   },
   {
     "id": "netbeans-bridge",
-    "index": "11",
+    "index": "13",
     "title": "NetBeans Bridge",
     "tagline": "A private bridge for working with local Java coursework.",
     "category": "JAVA / DEVELOPER TOOLS",
