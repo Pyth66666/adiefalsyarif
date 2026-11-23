@@ -9,8 +9,31 @@ export interface Project {
 // Published CMS projects take precedence over these local entries.
 export const projects: Project[] = [
   {
-    "id": "apexelerate",
+    "id": "logs-checker",
     "index": "01",
+    "title": "Logs Checker",
+    "tagline": "A local forensics tool that finds attacks in millions of log lines and writes the report.",
+    "category": "CYBERSECURITY / DIGITAL FORENSICS",
+    "year": "2026",
+    "description": "Logs Checker scans very large log sets (IIS, nginx/Apache, Linux, Windows event logs and plain text) for malicious activity and writes a forensic report: a summary, a timeline, source IPs, the rules that fired and searchable findings. Detection rules cover recon, web attacks, web shells, reverse shells, credential theft, persistence, lateral movement and brute force. A Link map draws attacker IPs, attack types, MITRE ATT&CK techniques and targets as an investigation board, and Compare checks its findings against an original report. It runs on the investigator’s own computer; threat-intel lookups and AI review are optional and off in offline mode. I built it for real incident-response work.",
+    "problem": "Investigators have to find the real attack inside millions of log lines without sending client evidence to outside services.",
+    "solution": "Run rule-based detection locally, group hits into findings, and help explain the case with a link map and report comparison.",
+    "technologies": [
+      "Node.js",
+      "Detection rules",
+      "MITRE ATT&CK",
+      "AbuseIPDB / VirusTotal",
+      "Optional AI review"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "",
+    "demo": "",
+    "accent": "build"
+  },
+  {
+    "id": "apexelerate",
+    "index": "02",
     "title": "Apexelerate",
     "tagline": "A guided path from idea to working code, with an AI tutor that explains what you built.",
     "category": "AI / LEARNING TOOLS",
@@ -33,7 +56,7 @@ export const projects: Project[] = [
   },
   {
     "id": "anatomy-360",
-    "index": "02",
+    "index": "03",
     "title": "Anatomy 360",
     "tagline": "A free full-body 3D anatomy atlas in the browser, now with veterinary models.",
     "category": "EDUCATION / 3D WEB",
@@ -55,7 +78,7 @@ export const projects: Project[] = [
   },
   {
     "id": "oralviu",
-    "index": "03",
+    "index": "04",
     "title": "OralViu",
     "tagline": "A remote dental-monitoring concept with a working app demo.",
     "category": "HEALTH TECH / DORMATHON",
@@ -75,7 +98,7 @@ export const projects: Project[] = [
   },
   {
     "id": "lumio",
-    "index": "04",
+    "index": "05",
     "title": "LUMIO — Your Electricity Checker",
     "tagline": "An ImagineHack demo for analysing building electricity bills.",
     "category": "ENERGY / IMAGINEHACK",
@@ -95,7 +118,7 @@ export const projects: Project[] = [
   },
   {
     "id": "ai-cv-analysis",
-    "index": "05",
+    "index": "06",
     "title": "AI CV Analysis Prototype",
     "tagline": "A team-built recruitment research and CV-analysis demo.",
     "category": "AI / ALIBABA HACKATHON",
@@ -115,7 +138,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hydrospark",
-    "index": "06",
+    "index": "07",
     "title": "HYDROSPARK",
     "tagline": "Best Technical Concept at the UM–Cradle National Deep Tech Challenge.",
     "category": "DEEP TECH / HACKATHON",
@@ -132,7 +155,7 @@ export const projects: Project[] = [
   },
   {
     "id": "putrahack",
-    "index": "07",
+    "index": "08",
     "title": "Farm-to-Retail Traceability",
     "tagline": "A PutraHack finalist concept for transparent agricultural pricing.",
     "category": "BLOCKCHAIN / HACKATHON",
@@ -152,7 +175,7 @@ export const projects: Project[] = [
   },
   {
     "id": "cyclist-wardrobe",
-    "index": "08",
+    "index": "09",
     "title": "Cyclist Wardrobe",
     "tagline": "An independent frontend redesign prototype for a specialist cycling retailer.",
     "category": "REACT / FRONTEND PROTOTYPE",
@@ -173,7 +196,7 @@ export const projects: Project[] = [
   },
   {
     "id": "sepang-radar",
-    "index": "09",
+    "index": "10",
     "title": "F1 Sepang Radar",
     "tagline": "A motorsport community interface for tracking sightings, drivers, events, and discussion.",
     "category": "WEB / MAPS / COMMUNITY",
@@ -194,7 +217,7 @@ export const projects: Project[] = [
   },
   {
     "id": "knowledge-capture",
-    "index": "10",
+    "index": "11",
     "title": "Knowledge Capture",
     "tagline": "A local-first system for saving and finding useful written knowledge.",
     "category": "PYTHON / LOCAL TOOLS",
@@ -215,7 +238,7 @@ export const projects: Project[] = [
   },
   {
     "id": "rooted",
-    "index": "11",
+    "index": "12",
     "title": "ROOTED.MY Exploration",
     "tagline": "Exploring AI-assisted analysis of shampoo ingredients.",
     "category": "AI / PRODUCT CONCEPT",
@@ -232,7 +255,7 @@ export const projects: Project[] = [
   },
   {
     "id": "pocket-orbit",
-    "index": "12",
+    "index": "13",
     "title": "Pocket Orbit",
     "tagline": "A playable little browser game inside this portfolio.",
     "category": "WEB / INTERACTIVE",
@@ -253,7 +276,7 @@ export const projects: Project[] = [
   },
   {
     "id": "netbeans-bridge",
-    "index": "13",
+    "index": "14",
     "title": "NetBeans Bridge",
     "tagline": "A private bridge for working with local Java coursework.",
     "category": "JAVA / DEVELOPER TOOLS",
