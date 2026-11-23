@@ -1,6 +1,5 @@
 export const planetStops = [
   { selector:"#build > section:first-child", kind:0, side:.88, size:.48 },
-  { selector:"#telemetry", kind:5, side:.12, size:.3 },
   { selector:"#projects", kind:2, side:.88, size:.4 },
   { selector:"#cybermap", kind:4, side:.12, size:.34 },
   { selector:"#hackdev", kind:1, side:.88, size:.34 },

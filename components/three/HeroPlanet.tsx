@@ -13,7 +13,6 @@ type Stop = { selector: string; kind: Kind; side: number; size: number; tilt: nu
 // All planets live in the right margin: almost every section's text is left-aligned.
 export const PLANET_STOPS: Stop[] = [
   { selector: "#build > section:first-child", kind: "earth", side: .88, size: .5, tilt: -.41 },
-  { selector: "#telemetry", kind: "moon", side: .95, size: .22, tilt: .1 },
   { selector: "#projects", kind: "jupiter", side: .93, size: .46, tilt: .05 },
   { selector: "#cybermap", kind: "neptune", side: .96, size: .28, tilt: .5 },
   { selector: "#timeline", kind: "saturn", side: .86, size: .34, tilt: .47 },

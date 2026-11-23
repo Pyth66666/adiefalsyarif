@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { TextReveal } from "@/components/shared/TextReveal";
-import { Telemetry } from "./Telemetry";
 import { ProjectExplorer } from "./ProjectExplorer";
 import { CyberMap } from "./CyberMap";
 import { HackDev } from "./HackDev";
@@ -53,7 +52,6 @@ export function BuildWorld() {
         </motion.div>
       </section>
 
-      <Telemetry />
       <ProjectExplorer />
       <CyberMap />
       <HackDev />

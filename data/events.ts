@@ -15,6 +15,14 @@ export const events: EventItem[] = [
     "story": "Preparing to host the first Claude Impact Lab in November."
   },
   {
+    "id": "cyberjaya-youth-ambassador-2026",
+    "name": "SELECTED AS CYBERJAYA YOUTH AMBASSADOR",
+    "org": "Youth Ambassador · Cyberjaya",
+    "year": "November 2026",
+    "status": "completed",
+    "story": "Selected as a Youth Ambassador of Cyberjaya."
+  },
+  {
     "id": "myssp-2026",
     "name": "SELECTED FOR MYSSP’26",
     "org": "Selected member",
