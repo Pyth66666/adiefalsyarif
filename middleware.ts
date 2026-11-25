@@ -5,13 +5,14 @@ import { supabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 const STATIC_HOSTS: Record<string, string> = {
   "tools.adiefalsyarif.my": "/tools",
   "vibe.adiefalsyarif.my": "/vibe",
+  "jalan.adiefalsyarif.my": "/jalan",
 };
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Subdomains that serve a static site from a public/ folder:
-  // tools = Utility Hub, vibe = HackDev Build Quest.
+  // tools = Utility Hub, vibe = HackDev Build Quest, jalan = Laluan KL route planner.
   const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const staticDir = STATIC_HOSTS[host];
   if (staticDir) {
