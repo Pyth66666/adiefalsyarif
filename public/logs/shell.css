@@ -1,0 +1,118 @@
+/* Logs Checker design system, shared by every page. Loaded after each page's own <style>, so it sets the look.
+   Two themes on <html data-theme>: "scene" (crime scene: asphalt, marker yellow, forensic ruler) and "paper"
+   (light investigation board). The Link map board keeps its own paper colours in both. */
+
+@font-face{font-family:"Barlow Condensed";src:url("/fonts/barlow-condensed-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url("/fonts/barlow-condensed-700.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --marker:#ffc629;--marker-ink:#141414;--marker-edge:#c79300;
+  --radius:5px;--ctl-h:34px;
+}
+:root[data-theme="scene"]{
+  color-scheme:dark;
+  --bg:#17181b;--panel:#202226;--sunk:#131416;--raise:#2a2c31;--text:#edebe5;--muted:#a6a59d;--line:#34373d;--line-strong:#4a4d55;
+  --accent:#ffc629;--accent-ink:#141414;--accent-soft:rgb(255 198 41/.12);--focus:#ffc629;
+  --critical:#ff6a5f;--high:#ff9d4d;--medium:#d9c07f;--low:#93badf;--ok:#86d9a0;--danger:#ff6a5f;
+  --both:#86d9a0;--orig:#ff9d4d;--mine:#93badf;
+  --bar:#0e0f11;--bar-text:#edebe5;--bar-muted:#8f8e87;
+  --ruler-a:#f2f0ea;--ruler-b:#0e0f11;--ruler-edge:#55585f;
+  --shadow:0 6px 16px rgb(0 0 0/.38);
+}
+:root[data-theme="paper"]{
+  color-scheme:light;
+  --bg:#f2efe7;--panel:#fffdf8;--sunk:#ebe7dc;--raise:#fff;--text:#22252a;--muted:#5d626a;--line:#d8d1c2;--line-strong:#b9b09e;
+  --accent:#1c4fa0;--accent-ink:#fff;--accent-soft:#e3eaf6;--focus:#1c4fa0;
+  --critical:#b0261d;--high:#a94a08;--medium:#7a5e00;--low:#3f5d7a;--ok:#17713f;--danger:#b0261d;
+  --both:#17713f;--orig:#a94a08;--mine:#1c4fa0;
+  --bar:#fffdf8;--bar-text:#22252a;--bar-muted:#5d626a;
+  --ruler-a:#fffdf8;--ruler-b:#22252a;--ruler-edge:#22252a;
+  --shadow:0 5px 14px rgb(60 50 30/.13);
+}
+
+/* ── base ── */
+html{scrollbar-color:var(--line-strong) transparent}
+body{font-family:var(--ui);background:var(--bg);color:var(--text);caret-color:var(--accent);-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+a{text-underline-offset:3px;text-decoration-thickness:1px}
+:root[data-theme="scene"]{--link:#ffd45c}
+:root[data-theme="paper"]{--link:#1c4fa0}
+a{color:var(--link)}
+.num,td.n{font-variant-numeric:tabular-nums}
+
+/* ── type: condensed display voice, like numbers on evidence markers ── */
+.pagehead h1,h1{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.01em;font-size:38px;line-height:1;margin:0 0 8px}
+section>h2,section h2:first-child,#resTitle,aside h2{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:21px;line-height:1.1}
+h3{font-family:var(--display);font-weight:500;text-transform:uppercase;letter-spacing:.07em;font-size:14px;color:var(--muted)}
+th{font-family:var(--display);font-weight:500;text-transform:uppercase;letter-spacing:.07em;font-size:13px;color:var(--muted)}
+
+/* ── surfaces ── */
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.pagehead{padding-top:34px!important}
+.pagehead p{color:var(--muted)}
+/* a short forensic photo scale under each page title */
+.pagehead h1::after{content:"";display:block;width:168px;height:7px;margin-top:12px;border:1px solid var(--ruler-edge);background:repeating-linear-gradient(90deg,var(--accent) 0 10%,var(--ruler-b) 10% 20%)}
+
+/* ── controls (element selectors stay low so page components like .pick keep their own look) ── */
+button,select,input[type=text],input[type=password],input[type=search],textarea{font:inherit;color:inherit}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none;line-height:1.2;min-height:var(--ctl-h);background:transparent;color:var(--text);border:1px solid var(--line-strong);border-radius:var(--radius);padding:6px 13px;font-size:13.5px;font-weight:550;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+button:hover:not(:disabled),a.btn:hover{border-color:var(--text);background:var(--raise)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.primary,a.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+button.primary:hover:not(:disabled),a.btn.primary:hover{background:var(--accent);filter:brightness(1.07);border-color:var(--accent)}
+button.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+button.quiet:hover:not(:disabled){color:var(--text);background:var(--raise);border-color:transparent}
+button.danger,button.quiet.danger{color:var(--danger)}
+button.big,a.btn.big{min-height:42px;padding:9px 20px;font-size:15px}
+select,input[type=text],input[type=password],input[type=search],textarea{background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius);color:var(--text)}
+select{min-height:var(--ctl-h)}
+input[type=text],input[type=password],input[type=search]{min-height:var(--ctl-h)}
+select:hover,input:hover{border-color:var(--line-strong)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+
+/* ── app bar ── */
+.appbar{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;padding:0 20px;min-height:56px;background:var(--bar);color:var(--bar-text);border-bottom:1px solid var(--line);position:relative;z-index:6}
+.appbar .brand{display:flex;align-items:center;gap:10px;color:var(--bar-text);text-decoration:none;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase;margin-right:8px;white-space:nowrap}
+.appbar .brand svg{width:28px;height:28px;flex:none;display:block}
+.appbar nav{display:flex;align-self:stretch;gap:2px}
+.appbar nav a{display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--bar-muted);text-decoration:none;font-family:var(--display);font-weight:500;font-size:17px;letter-spacing:.05em;text-transform:uppercase;position:relative;white-space:nowrap;transition:color .15s ease}
+.appbar nav a svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.appbar nav a:hover{color:var(--bar-text)}
+.appbar nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.appbar nav a[aria-current=page]{color:var(--bar-text)}
+.appbar nav a[aria-current=page]::after{transform:scaleX(1)}
+.appbar nav a:focus-visible{outline-offset:-5px}
+.appbar .right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.appbar .note{color:var(--bar-muted);font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.appbar .note svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.themes{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius);padding:2px;gap:2px}
+.themes button{min-height:26px;padding:2px 10px;border:0;border-radius:3px;font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--bar-muted);background:transparent}
+.themes button:hover:not(:disabled){background:var(--raise);color:var(--bar-text)}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:760px){.appbar{padding:6px 12px;gap:4px 12px}.appbar nav{width:100%;order:3;overflow-x:auto}.appbar nav a{padding:10px 10px}.appbar .note{display:none}}
+@media (prefers-reduced-motion:reduce){.appbar nav a::after{transition:none}}
+
+/* ── signature 1: numbered evidence marker tent ── */
+.marker{display:inline-grid;place-items:center;flex:none;width:28px;height:25px;padding-top:3px;background:var(--marker);color:var(--marker-ink);font-family:var(--display);font-weight:700;font-size:16px;line-height:1;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);box-shadow:inset 0 -3px 0 var(--marker-edge)}
+.marker.sm{width:22px;height:19px;font-size:13px;padding-top:2px}
+
+/* ── signature 2: the forensic photo ruler, used for every progress and proportion ── */
+.track,.ruler{position:relative;height:14px;border:1px solid var(--ruler-edge);border-radius:1px;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 calc(2% - 1px),var(--ruler-edge) calc(2% - 1px) 2%) bottom/100% 4px no-repeat,
+    repeating-linear-gradient(90deg,var(--ruler-a) 0 10%,var(--ruler-b) 10% 20%)}
+.track .fill,.ruler .fill{position:absolute;inset:0 auto 0 0;height:100%;width:0;background:var(--accent);box-shadow:2px 0 0 var(--marker-ink);transition:width .5s cubic-bezier(.16,1,.3,1)}
+.track .fill.busy{width:100%;animation:lcBreathe 1.6s ease-in-out infinite}
+@keyframes lcBreathe{50%{opacity:.45}}
+.rulerScale{display:flex;justify-content:space-between;font-family:var(--display);font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:3px}
+@media (prefers-reduced-motion:reduce){.track .fill,.ruler .fill{transition:none}.track .fill.busy{animation:none}}
+
+/* ── state tags ── */
+.tag{display:inline-block;border:1px solid var(--line-strong);border-radius:3px;padding:0 7px;font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.tag.new{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}

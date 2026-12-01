@@ -6,13 +6,15 @@ const STATIC_HOSTS: Record<string, string> = {
   "tools.adiefalsyarif.my": "/tools",
   "vibe.adiefalsyarif.my": "/vibe",
   "jalan.adiefalsyarif.my": "/jalan",
+  "logs.adiefalsyarif.my": "/logs",
 };
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Subdomains that serve a static site from a public/ folder:
-  // tools = Utility Hub, vibe = HackDev Build Quest, jalan = Laluan KL route planner.
+  // tools = Utility Hub, vibe = HackDev Build Quest, jalan = Laluan KL route planner,
+  // logs = Logs Checker browser edition (scans run in the visitor's browser; nothing is uploaded).
   const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const staticDir = STATIC_HOSTS[host];
   if (staticDir) {

@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en" data-theme="scene">
+<head>
+<script src="/app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link map · Logs Checker</title>
+<style>
+/* The map is an investigation board: always light "paper", whatever the system theme. */
+:root{
+  --paper:#f6f3ec;--panel:#fffdf8;--sunk:#efebe2;--text:#23262b;--muted:#646a73;--line:#d9d3c6;--edge:#8b8b8b;--edge-label:#77777a;
+  --accent:#1c56b0;--accent-ink:#fff;
+  --critical:#b3261e;--high:#b4500a;--medium:#7d6300;--low:#46607a;--pin:#f2b01e;
+  --t-ip:#cf2a27;--t-technique:#8e3b5c;--t-mitre:#5b6067;--t-time:#6b9a37;--t-site:#3d8d4e;--t-url:#1d8a8c;--t-domain:#2c5db4;--t-netblock:#23877f;--t-intel:#d8732a;--t-custom:#6a5796;
+  /* Area A entity types. Each hue is kept clear of its neighbours in the legend and passes 4.5:1 on paper. */
+  --t-ipv6:#a5321f;--t-serverip:#41586e;--t-org:#a5652a;--t-hostname:#2f6f6b;--t-port:#7a5aa8;--t-file:#b0561b;--t-param:#3567a8;--t-method:#42646f;--t-status:#556b2f;
+  --t-agent:#3f7d5c;--t-tool:#9c3d3d;--t-bot:#5a7a2f;--t-referer:#6a5aa0;--t-user:#a04a7a;--t-email:#2b6a9c;
+  --t-tactic:#714a86;--t-cve:#b23a5a;--t-payload:#8a4b2f;--t-shell:#9e2f46;--t-hash:#4c5d78;--t-download:#2b7a8c;--t-logsource:#547a3f;--t-report:#7a5f2f;
+  --t-day:#6f8f2f;--t-country:#4b6ea8;
+  --t-person:#8a3f6a;--t-incident:#a8431f;--t-campaign:#6a3f8a;--t-actor:#7a2f42;--t-malware:#8f3f2f;--t-account:#3f6a8a;--t-botnet:#4a6a2f;--t-phishsite:#8a6a1f;--t-device:#55606e;--t-server:#3f7a6a;--t-phone:#5f6f3f;--t-document:#6a5a3f;--t-screenshot:#4f6a8a;--t-analyst:#5a4f8a;--t-action:#2f7a5a;--t-note:#8a7a3f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  /* The board itself is always paper: these never change with the theme. */
+  --b-text:#23262b;--b-muted:#646a73;--b-accent:#1c56b0;--b-panel:#fffdf8;--b-critical:#b3261e;--b-high:#b4500a;--b-medium:#7d6300;--b-low:#46607a;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{scrollbar-color:var(--line) transparent}
+::selection{background:var(--accent);color:var(--accent-ink)}
+body{margin:0;background:var(--paper);color:var(--text);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;caret-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+a{color:var(--accent);text-underline-offset:2px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--muted)}
+input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 10px;width:190px}
+textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 9px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;padding:8px 14px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.toolbar .tg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 14px;border-left:1px solid var(--line)}
+.toolbar .tg:first-child{padding-left:0;border-left:0}
+.toolbar .tg.end{margin-left:auto;padding-right:0}
+.toolbar label.inl{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.toolbar button,.toolbar select,.toolbar summary,.toolbar a.btn,.toolbar input[type=search]{height:32px}
+.toolbar button{display:inline-flex;align-items:center;gap:6px}
+.toolbar button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.toolbar button.primary:hover{filter:brightness(1.08)}
+.toolbar summary{display:flex;align-items:center;gap:6px}
+.toolbar summary::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);margin-left:2px}
+.pop.form{display:grid;gap:10px;min-width:240px}
+.pop.form label{display:grid;gap:4px;color:var(--muted);font-size:12.5px}
+.pop.form label.chk{display:flex;gap:8px;align-items:center;color:var(--text);font-size:13px}
+.pop.form input{accent-color:var(--accent)}
+svg.i{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:1100px){.toolbar .tg{padding:0 10px}.toolbar .tg.end{margin-left:0;border-left:0;padding-left:0}}
+@media (max-width:720px){.toolbar{gap:6px}.toolbar .tg{border-left:0;padding:0}.toolbar input[type=search]{flex:1;width:auto;min-width:0}}
+.toolbar details{position:relative}
+.toolbar details summary{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.toolbar details summary::-webkit-details-marker{display:none}
+.toolbar details summary:hover{border-color:var(--muted)}
+.toolbar details[open] summary{border-color:var(--accent)}
+#reportsSum{font-weight:600}
+#reportList label{display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--text);font-size:13px;cursor:pointer}
+#reportList input{accent-color:var(--accent);margin:0}
+#reportList .n{margin-left:auto;padding-left:14px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:270px;max-height:360px;overflow:auto;box-shadow:var(--shadow)}
+.poprow{display:flex;gap:8px;margin-bottom:8px}
+#folderList label{display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--text);font-size:13px;cursor:pointer}
+#folderList input{accent-color:var(--accent);margin:0}
+#folderList .n{margin-left:auto;padding-left:14px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.edit{display:grid;gap:6px}
+.edit input[type=text],.edit select{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:100%}
+.edit .row{display:flex;gap:6px;flex-wrap:wrap}
+button.danger{color:var(--critical)}
+.err{color:var(--critical);font-size:12.5px;margin:0}
+/* Add-entity icon picker: a scrollable grid of the entity icons, so the type is chosen by sight. */
+.pickWrap{display:grid;gap:6px}
+.pickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:264px;overflow-y:auto;padding:6px;background:var(--sunk);border:1px solid var(--line);border-radius:9px;scrollbar-color:var(--line) transparent}
+.pickGrid::-webkit-scrollbar{width:9px}
+.pickGrid::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px 6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;cursor:pointer;text-align:center;line-height:1.2}
+.pick:hover{border-color:var(--muted)}
+.pick .ic{width:38px;height:38px;pointer-events:none;display:grid;place-items:center;background:var(--b-panel);border-radius:50%}
+.pick .ic canvas{width:34px;height:34px;display:block}
+.pick .nm{font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+.pick[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+@supports (background:color-mix(in srgb, red 9%, white)){.pick[aria-pressed=true]{background:color-mix(in srgb, var(--accent) 9%, var(--panel))}}
+.pick[aria-pressed=true] .nm{color:var(--text);font-weight:600}
+.pick:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pickNow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.pickNow .ic{width:24px;height:24px}.pickNow .ic canvas{width:24px;height:24px;display:block}
+.pickNow b{color:var(--text);font-weight:600}
+.type.entityHead{gap:8px;color:var(--text);font-weight:600;font-size:12px}
+.type.entityHead .ic{width:22px;height:22px;flex:none}
+.type.entityHead .ic canvas{width:22px;height:22px;display:block}
+#stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+@media (max-width:860px){html,body{height:auto}body{display:block;overflow:auto}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:72vh auto}#legend{font-size:12px}#hint{display:none}}
+#wrap{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas.drag{cursor:grabbing}canvas.over{cursor:pointer}
+#legend{position:absolute;left:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:grid;gap:3px;box-shadow:var(--shadow);max-height:calc(100% - 24px);overflow:auto;min-width:190px}
+#legend label{display:flex;gap:7px;align-items:center;cursor:pointer;white-space:nowrap}
+#legend i{width:11px;height:11px;border-radius:50%;flex:none}
+#legend input{accent-color:var(--accent);margin:0}
+#legend .n{margin-left:auto;padding-left:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lgAll>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:650;font-size:12.5px;padding:2px 0}
+.lgAll>summary::-webkit-details-marker{display:none}
+.lgAll>summary .n{margin-left:auto;color:var(--muted);font-weight:500;font-size:12px}
+.lgAll>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s ease}
+.lgAll[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.lgAll[open]>summary{margin-bottom:6px}
+.lgGroups{display:grid;gap:3px}
+.lgGroup{border:0}
+.lgGroup>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:11.5px;letter-spacing:.01em;color:var(--text);padding:3px 0;border-bottom:1px solid var(--line)}
+.lgGroup>summary::-webkit-details-marker{display:none}
+.lgGroup>summary::before{content:"";width:0;height:0;border-left:5px solid var(--muted);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .12s ease}
+.lgGroup[open]>summary::before{transform:rotate(90deg)}
+.lgGroup>summary .n{margin-left:auto;color:var(--muted);font-weight:500}
+.lgBody{display:grid;gap:2px;padding:3px 0 6px}
+#hint{position:absolute;left:12px;bottom:10px;color:var(--muted);font-size:12px;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);pointer-events:none}
+#msg[hidden]{display:none}
+#start{position:absolute;inset:0;display:grid;place-items:center;padding:24px;overflow:auto}
+#start[hidden]{display:none}
+[hidden]{display:none!important}
+#start .card{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 24px 18px;box-shadow:var(--shadow)}
+#start h2{font-size:20px;margin:0 0 4px;letter-spacing:-.015em}
+#start .lede{color:var(--muted);margin:0 0 16px}
+#start .way{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:13px 14px;margin:0 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#start .way:hover{border-color:var(--accent);background:var(--raise)}
+#start .way svg{width:22px;height:22px;flex:none;margin-top:1px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#start .way b{display:block;font-size:14px;margin-bottom:1px}
+#start .way span span{color:var(--muted);font-size:12.5px;line-height:1.4}
+#start .scans{list-style:none;margin:2px 0 10px 50px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#start .scans button{font-size:12.5px;padding:4px 10px}
+#start .busy{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+#start .err{margin-top:6px}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px 24px;min-height:0}
+@media (max-width:860px){aside{border-left:0;border-top:1px solid var(--line)}}
+aside h2{font-size:15px;margin:0 0 2px;word-break:break-all}
+aside h3{font-size:12px;color:var(--muted);font-weight:600;margin:16px 0 6px}
+.type{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.type i{width:9px;height:9px;border-radius:50%}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+.sev{font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.sev.critical{color:var(--critical)}.sev.high{color:var(--high)}.sev.medium{color:var(--medium)}.sev.low{color:var(--low)}
+ul.links{list-style:none;margin:0;padding:0}
+ul.links li{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--line)}
+ul.links li:last-child{border-bottom:0}
+ul.links button{border:0;background:none;padding:5px 0;text-align:left;flex:1;min-width:0;display:flex;gap:7px;align-items:center}
+ul.links button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.links button:hover span{text-decoration:underline}
+ul.links i{width:8px;height:8px;border-radius:50%;flex:none}
+ul.links .c{color:var(--muted);font-size:12px;white-space:nowrap}
+pre{font:12px/1.45 var(--mono);background:var(--sunk);border-radius:6px;padding:8px;margin:6px 0;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto}
+</style>
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<script src="/shell.js"></script>
+<header class="toolbar" aria-label="Link map tools">
+  <div class="tg">
+    <details id="reportsPick"><summary id="reportsSum">Scans</summary>
+      <div class="pop">
+        <p class="muted small" style="margin:0 0 8px">Tick the scans to put on this map. The same IP in several scans becomes one entity.</p>
+        <div class="poprow"><button type="button" id="rAll">Tick all</button><button type="button" id="rNone">Untick all</button></div>
+        <div id="reportList" class="checklist"></div>
+      </div>
+    </details>
+    <details id="folders"><summary id="foldersSum">Folders: all</summary>
+      <div class="pop">
+        <p class="muted small" style="margin:0 0 8px">Optional: narrow the ticked scans to some log folders.</p>
+        <div class="poprow"><button type="button" id="fAll">Tick all</button><button type="button" id="fNone">Untick all</button></div>
+        <div id="folderList"></div>
+      </div>
+    </details>
+    <button type="button" id="btnImport" title="Pull IPs, domains, emails, hashes, CVEs, MITRE IDs, attack types, paths and dates out of report files"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M2.5 9.5v3a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/></svg>Import files</button>
+    <input type="file" id="importFile" hidden multiple accept=".pdf,.docx,.xlsx,.pptx,.csv,.json,.html,.htm,.txt,.log,.md,.xml,.tsv">
+    <a id="reportLink" class="btn" hidden>Open report</a>
+  </div>
+  <div class="tg">
+    <details id="filters"><summary id="filtersSum">Filters</summary>
+      <div class="pop form">
+        <label>Attackers <select id="optTop"><option>5</option><option selected>10</option><option>20</option><option>40</option><option>80</option></select></label>
+        <label>Severity <select id="optSev"><option value="0">Critical only</option><option value="1" selected>High and above</option><option value="2">Medium and above</option><option value="3">Everything</option></select></label>
+        <label>Detail <select id="optDetail"><option value="key" selected>Key links</option><option value="all">Every link</option></select></label>
+        <label class="chk"><input type="checkbox" id="optOk"> Only attacks answered 2xx</label>
+      </div>
+    </details>
+    <label class="inl">Layout <select id="optLayout"><option value="organic" selected>Organic</option><option value="hier">Hierarchical</option><option value="circle">Circular</option></select></label>
+    <input type="search" id="search" placeholder="Find an entity" aria-label="Find an entity">
+  </div>
+  <div class="tg end">
+    <button type="button" id="btnAdd" class="primary"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add entity</button>
+    <button type="button" id="btnScatter" title="Throw the entities into a new arrangement">Rearrange</button>
+    <button type="button" id="btnFit" title="Fit the whole map in view">Fit</button>
+    <button type="button" id="btnPng" title="Save the map as a PNG image">Save PNG</button>
+  </div>
+</header>
+<datalist id="allNodes"></datalist>
+<div id="stage">
+  <div id="wrap">
+    <canvas id="cv" aria-label="Link map of attackers, techniques and targets. Use the search box and the side panel to explore it without a mouse."></canvas>
+    <div id="legend" hidden></div>
+    <div id="hint">Drag to pan · scroll to zoom · drag an entity to pin it · click for details and notes · double-click to unpin</div>
+    <div id="msg">Loading…</div>
+    <div id="start" hidden></div>
+  </div>
+  <aside id="side" aria-live="polite"></aside>
+</div>
+
+<script src="/parse.js"></script>
+<script src="/attack.js"></script>
+<script>
+const TYPES = {
+  // Infrastructure
+  ip:        { name:'Attacker IP',        group:'Infrastructure' },
+  ipv6:      { name:'IPv6 address',        group:'Infrastructure' },
+  serverip:  { name:'Server IP',           group:'Infrastructure' },
+  netblock:  { name:'Netblock /24',        group:'Infrastructure' },
+  org:       { name:'AS / ISP / owner',    group:'Infrastructure' },
+  domain:    { name:'Domain',              group:'Infrastructure' },
+  hostname:  { name:'Host name',           group:'Infrastructure' },
+  site:      { name:'Target site',         group:'Infrastructure' },
+  port:      { name:'Port',                group:'Infrastructure' },
+  url:       { name:'Request URL',         group:'Infrastructure' },
+  file:      { name:'File requested',      group:'Infrastructure' },
+  param:     { name:'Query parameter',     group:'Infrastructure' },
+  method:    { name:'HTTP method',         group:'Infrastructure' },
+  status:    { name:'HTTP status',         group:'Infrastructure' },
+  logsource: { name:'Log source',          group:'Infrastructure' },
+  // Client, tools and identity
+  agent:     { name:'User agent',          group:'Client & identity' },
+  tool:      { name:'Attack tool',         group:'Client & identity' },
+  bot:       { name:'Crawler / bot',       group:'Client & identity' },
+  referer:   { name:'Referer',             group:'Client & identity' },
+  user:      { name:'Username',            group:'Client & identity' },
+  email:     { name:'Email address',       group:'Client & identity' },
+  // Threat and attack
+  technique: { name:'Attack type',         group:'Threat & attack' },
+  mitre:     { name:'ATT&CK technique',    group:'Threat & attack' },
+  tactic:    { name:'ATT&CK tactic',       group:'Threat & attack' },
+  cve:       { name:'CVE',                 group:'Threat & attack' },
+  payload:   { name:'Payload',             group:'Threat & attack' },
+  shell:     { name:'Web shell file',      group:'Threat & attack' },
+  hash:      { name:'File hash',           group:'Threat & attack' },
+  download:  { name:'Download source',     group:'Threat & attack' },
+  intel:     { name:'Reputation',          group:'Threat & attack' },
+  // Time and place
+  time:      { name:'Timestamp',           group:'Time & place' },
+  day:       { name:'Day',                 group:'Time & place' },
+  country:   { name:'Country',             group:'Time & place' },
+  // Investigation (added by you)
+  report:    { name:'Report',              group:'Investigation' },
+  person:    { name:'Person',              group:'Investigation' },
+  actor:     { name:'Threat actor',        group:'Investigation' },
+  campaign:  { name:'Campaign',            group:'Investigation' },
+  incident:  { name:'Incident / case',     group:'Investigation' },
+  malware:   { name:'Malware family',      group:'Investigation' },
+  account:   { name:'Compromised account', group:'Investigation' },
+  botnet:    { name:'Botnet',              group:'Investigation' },
+  phishsite: { name:'Fake login page',     group:'Investigation' },
+  device:    { name:'Device',              group:'Investigation' },
+  server:    { name:'Server (named)',      group:'Investigation' },
+  phone:     { name:'Phone number',        group:'Investigation' },
+  document:  { name:'Evidence file',       group:'Investigation' },
+  screenshot:{ name:'Screenshot',          group:'Investigation' },
+  analyst:   { name:'Analyst',             group:'Investigation' },
+  action:    { name:'Action taken',        group:'Investigation' },
+  note:      { name:'Note card',           group:'Investigation' },
+  custom:    { name:'Other entity',        group:'Investigation' },
+};
+const GROUPS = ['Infrastructure','Client & identity','Threat & attack','Time & place','Investigation'];
+// Types the user can add by hand. Automatic types are not offered here (they must come from data).
+const MANUAL = ['person','actor','campaign','incident','malware','account','botnet','phishsite','device','server','phone','document','screenshot','analyst','action','note','custom'];
+// New types stay hidden until they carry data, so the default board stays readable.
+const NEW_HIDDEN = new Set(['port','method','status','param','referer','bot','email','ipv6','tactic','day']);
+const { TECH, ATTACK, RULE_ATTACK } = window.LC_ATTACK; // shared with the server, see /attack.js
+const { parseWebLine, fileNameOf, paramNamesOf, decode } = window.LC_PARSE; // field parsers, see /parse.js
+const SEV = ['critical','high','medium','low'];
+const DOMAIN_RULES = new Set(['oob-callback','known-exploit','dl-command','dl-pipe-shell','dl-certutil','ps-suspicious','recon-nslookup','cmd-injection','ssrf-deserialization','reverse-shell']);
+// Known attack tools, matched on an exact or prefix basis against the user agent / payload.
+const TOOLS = ['sqlmap','nmap','nuclei','nikto','acunetix','zgrab','masscan','wpscan','burpsuite','burp','hydra','metasploit','msfconsole','dirbuster','gobuster','ffuf','wfuzz','dirb','whatweb','w3af','skipfish','openvas','nessus','commix','joomscan','droopescan','xray','httpx','subfinder','amass','l9explore','l9tcpid','python-requests','curl','wget','gobuster','feroxbuster'];
+const TOOL_KIND = { sqlmap:'exploitation', nmap:'scanner', nuclei:'scanner', nikto:'scanner', acunetix:'scanner', zgrab:'scanner', masscan:'scanner', wpscan:'scanner', burpsuite:'exploitation', burp:'exploitation', hydra:'brute-force', metasploit:'exploitation', msfconsole:'exploitation', dirbuster:'scanner', gobuster:'scanner', ffuf:'scanner', wfuzz:'scanner', dirb:'scanner', whatweb:'scanner', w3af:'scanner', skipfish:'scanner', openvas:'scanner', nessus:'scanner', commix:'exploitation', joomscan:'scanner', droopescan:'scanner', xray:'scanner', httpx:'scanner', subfinder:'scanner', amass:'scanner', l9explore:'scanner', l9tcpid:'scanner' };
+const BOTS = ['googlebot','bingbot','ahrefsbot','semrushbot','yandexbot','duckduckbot','baiduspider','applebot','facebookexternalhit','blackbox-exporter','uptimerobot','pingdom','site24x7','datadog'];
+const EXT_KIND = { php:'script', phtml:'script', asp:'script', aspx:'script', ashx:'script', jsp:'script', jspx:'script', cgi:'script', pl:'script', py:'script', sh:'script', exe:'binary', dll:'binary', env:'config or secret', ini:'config or secret', conf:'config or secret', yml:'config or secret', yaml:'config or secret', json:'config or secret', xml:'config or secret', sql:'backup', bak:'backup', zip:'archive', tar:'archive', gz:'archive', rar:'archive', '7z':'archive', log:'log' };
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n||0).toLocaleString('en-US');
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs||{})){ const v = attrs[k]; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); }
+  for (const kid of kids) if (kid != null && kid !== '') e.append(kid);
+  return e;
+}
+
+/* ───── data ───── */
+// Reports (scans) on the map: one, several or all. ?scan=a&scan=b
+let scans = new URLSearchParams(location.search).getAll('scan').flatMap((s) => s.split(',')).filter((s) => /^[\w.-]+$/.test(s));
+let allReports = []; // from /api/state
+const loaded = new Map(); // report id -> { summary, findings }
+let summary = { ips: [] }, byIp = new Map(), intel = {};
+const hidden = new Set(NEW_HIDDEN);
+const touched = new Set(); // legend types the user switched by hand; until then, entities you imported or added stay visible
+let legendOpen = innerWidth > 1100;
+let nodes = [], edges = [], nodeById = new Map(), selected = null, hover = null;
+const remembered = new Map(); // entity id -> position, so filters do not reshuffle the map
+// Notes belong to the entity (an IP is the same IP in every report), so they are shared by all maps.
+let notes = {};
+try {
+  notes = JSON.parse(localStorage.getItem('lc.notes') || '{}');
+  for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('lc.notes.')) Object.assign(notes, JSON.parse(localStorage.getItem(k) || '{}'), { ...notes }); }
+} catch {}
+const saveNotes = () => { try { localStorage.setItem('lc.notes', JSON.stringify(notes)); } catch {} };
+// Manual edits (added entities and links, removed entities) belong to one combination of reports.
+const custom = { nodes: [], links: [], removed: [] };
+const editKey = () => 'lc.custom.' + (scans.length ? scans.slice().sort().join('+') : 'board');
+function loadCustom(){ custom.nodes = []; custom.links = []; custom.removed = []; try { Object.assign(custom, JSON.parse(localStorage.getItem(editKey()) || '{}')); } catch {} }
+const saveCustom = () => { try { localStorage.setItem(editKey(), JSON.stringify(custom)); } catch {} };
+loadCustom();
+// Folders (log sources) left out of the map. Empty = every folder.
+let allSites = [];
+const offSites = new Set();
+const siteOn = (file) => !offSites.has(siteOf(file));
+
+// Parsed web fields for one sample line, cached on the sample object. Returns null for non-web lines.
+function fieldsOf(smp){
+  if (smp.__f !== undefined) return smp.__f;
+  const f = parseWebLine(smp.text);
+  // Carry the finding's own status/timestamp when the line did not spell them out.
+  if (f && !f.status && smp.status) f.status = String(smp.status);
+  smp.__f = f;
+  return f;
+}
+// IPv6 in a sample (payload or field). Deliberately conservative: full or :: forms with hex.
+const IPV6 = /(?<![\w:])((?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4}|::(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})(?![\w:])/i;
+// Classify a response code family.
+const statusClass = (s) => { const c = Number(s); return c >= 200 && c < 300 ? '2xx' : c >= 300 && c < 400 ? '3xx' : c >= 400 && c < 500 ? '4xx' : c >= 500 ? '5xx' : ''; };
+const STATUS_LABEL = (s) => { const c = statusClass(s); return s + (c === '2xx' ? ' OK' : c === '3xx' ? ' redirect' : c === '4xx' ? ' blocked / not found' : c === '5xx' ? ' server error' : ''); };
+// Match a user agent against the known tool and bot lists (lowercased, longest token wins).
+function toolIn(ua){ const s = (ua || '').toLowerCase(); if (!s) return null; for (const t of TOOLS) if (s.includes(t)) return t; return null; }
+function botIn(ua){ const s = (ua || '').toLowerCase(); if (!s) return null; for (const b of BOTS) if (s.includes(b)) return b; return null; }
+const isPrivilegedUser = (u) => /^(root|admin|administrator|sa|system|oracle|postgres|www-data|ubuntu|ec2-user)$/i.test(u || '');
+// The kind of log a file is, from its name, for the "Log source" entity.
+function logKindOf(file){
+  const f = file.slice(file.lastIndexOf('::') + 2).toLowerCase();
+  if (/^u_ex|iis|w3svc|\.iislog/.test(f)) return 'IIS log';
+  if (/access\.log|nginx|apache|combined/.test(f)) return 'nginx / Apache log';
+  if (/error\.log/.test(f)) return 'nginx error log';
+  if (/php-fpm|php-errors|slow\.log/.test(f)) return 'PHP-FPM log';
+  if (/laravel/.test(f)) return 'Laravel log';
+  if (/auth\.log|secure$/.test(f)) return 'Linux auth log';
+  if (/syslog|messages/.test(f)) return 'syslog';
+  if (/ftp/.test(f)) return 'FTP log';
+  if (/\.evtx/.test(f)) return 'Windows event log';
+  if (/\.(zip|gz)$/.test(f)) return 'archived log';
+  return '';
+}
+// Extensions that make a last path segment look like a file the server served.
+const fileKind = (name) => { const e = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase(); return e ? (EXT_KIND[e] || 'file') : ''; };
+// With several reports ticked, files carry "report::" in front, so W3SVC78 from two scans stays two sites.
+const siteOf = (file) => { const i = file.indexOf('::'); if (i >= 0) return siteOf(file.slice(i + 2)) + ' (' + file.slice(0, i) + ')'; const p = file.split(/[\\/]/); return p.length > 1 ? p[0] : file; };
+// 2026-05-05 08:39:58 -> 05-05-2026 08:39:58
+const stamp = (ts) => { const m = /^(\d{4})-(\d{2})-(\d{2}) (.+)$/.exec(ts || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] + ' ' + m[4] : ts; };
+
+function build(){
+  const top = Number($('optTop').value), maxSev = Number($('optSev').value), onlyOk = $('optOk').checked, keyOnly = $('optDetail').value === 'key';
+  const N = new Map(), E = new Map();
+  const node = (type, key, label) => { const id = type + ':' + key; let n = N.get(id); if (!n){ const pos = remembered.get(id); n = { id, type, key, label, x: pos ? pos.x : (Math.random()-.5)*1100, y: pos ? pos.y : (Math.random()-.5)*800, vx:0, vy:0, pinned: pos ? pos.pinned : false, hits:0, deg:0, data:{} }; N.set(id, n); } return n; };
+  const link = (a, b, w, label) => { const k = a.id + '>' + b.id; let e = E.get(k); if (!e){ e = { a, b, w:0, label }; E.set(k, e); } e.w += w; return e; };
+
+  const filtered = offSites.size > 0;
+  const inFolders = (f) => !filtered || f.files.some((x) => siteOn(x.file));
+  const countOf = (f) => (filtered ? f.files.reduce((a, x) => a + (siteOn(x.file) ? x.count : 0), 0) : f.count);
+  const chosen = summary.ips.filter((p) => SEV.indexOf(p.worst) <= maxSev && (!onlyOk || p.ok > 0) && byIp.has(p.ip) && byIp.get(p.ip).some((f) => SEV.indexOf(f.severity) <= maxSev && (!onlyOk || f.ok > 0) && inFolders(f))).slice(0, top);
+  const blocks = new Map();
+  for (const p of chosen){ const b = p.ip.split('.').slice(0,3).join('.'); blocks.set(b, (blocks.get(b)||0) + 1); }
+  let urlBudget = 60;
+
+  for (const p of chosen){
+    const fs = byIp.get(p.ip).filter((f) => SEV.indexOf(f.severity) <= maxSev && (!onlyOk || f.ok > 0) && inFolders(f));
+    if (!fs.length) continue;
+    const ipN = node('ip', p.ip, p.ip); ipN.data = { ...p, findings: fs, rep: intel[p.ip] || null }; ipN.hits = p.hits;
+    if (p.first){ const t = node('time', p.ip + '|first', stamp(p.first)); t.data = { ip: p.ip, what: 'First seen' }; link(ipN, t, 1, 'First seen'); }
+    if (p.last && p.last !== p.first){ const t = node('time', p.ip + '|last', stamp(p.last)); t.data = { ip: p.ip, what: 'Last seen' }; link(ipN, t, 1, 'Last seen'); }
+    const b = p.ip.split('.').slice(0,3).join('.');
+    if (blocks.get(b) > 1){ const nb = node('netblock', b, b + '.0/24'); nb.hits += p.hits; link(nb, ipN, 1, 'Same /24 range'); }
+    const rep = intel[p.ip];
+    if (rep && rep.abuse && rep.abuse.score != null){ const r = node('intel', p.ip, 'AbuseIPDB ' + rep.abuse.score + '%' + (rep.abuse.country ? ' · ' + rep.abuse.country : '')); r.data = { ip: p.ip, rep }; link(ipN, r, 1, fmt(rep.abuse.reports) + ' abuse reports'); }
+    else if (rep && rep.vt && rep.vt.found){ const r = node('intel', p.ip, 'VirusTotal ' + rep.vt.malicious + ' malicious'); r.data = { ip: p.ip, rep }; link(ipN, r, 1, 'Reported as malicious'); }
+    // Organisation (AS / ISP / owner) and country come only from threat intel, never invented.
+    if (rep && rep.abuse && rep.abuse.isp){ const o = node('org', rep.abuse.isp, rep.abuse.isp); o.data = { ip: p.ip, isp: rep.abuse.isp, country: rep.abuse.country || '' }; link(ipN, o, 1, 'Announced by'); }
+    else if (rep && rep.vt && rep.vt.owner){ const o = node('org', rep.vt.owner, rep.vt.owner); o.data = { ip: p.ip, isp: rep.vt.owner }; link(ipN, o, 1, 'Announced by'); }
+    const cty = (rep && ((rep.abuse && rep.abuse.country) || (rep.vt && rep.vt.country))) || '';
+    if (cty){ const cn = node('country', cty, cty); cn.data = { ip: p.ip, code: cty }; link(ipN, cn, 1, 'Located in'); }
+    // IPv6 form of the same attacker, when the address itself is IPv6.
+    if (p.ip.includes(':') && IPV6.test(p.ip)) link(ipN, node('ipv6', p.ip, p.ip), 1, '');
+    let urls = 0;
+    // "Key links" keeps the board readable: each attacker's four strongest attack types and two main targets.
+    const shown = keyOnly ? fs.slice(0, 4) : fs;
+    const siteHits = new Map();
+    for (const f of fs) for (const x of f.files){ const k = siteOf(x.file); if (!offSites.has(k)) siteHits.set(k, (siteHits.get(k)||0) + x.count); }
+    for (const [k, c] of [...siteHits.entries()].sort((a,b)=>b[1]-a[1]).slice(0, keyOnly ? 2 : 50)){ const s = node('site', k, k); s.hits += c; link(ipN, s, c, 'Targeted'); }
+    // Log source: the kind of log file this attacker was recorded in (IIS / nginx / PHP / etc.).
+    const logKinds = new Map();
+    for (const f of fs) for (const x of f.files){ const kind = logKindOf(x.file); if (kind) logKinds.set(kind, (logKinds.get(kind)||0) + x.count); }
+    for (const [kind, c] of [...logKinds.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 3)){ const ls = node('logsource', kind, kind); ls.hits += c; ls.data = { kind }; link(ipN, ls, c, 'Recorded in'); }
+    // Report node, only when several reports are on the map: shows which case(s) an entity belongs to.
+    if (scans.length > 1 && p.reports){ for (const rid of p.reports){ const rn = node('report', rid, rid); rn.data = { id: rid }; link(ipN, rn, 1, 'Seen in'); } }
+    for (const f of shown){
+      const cnt = countOf(f) || 1;
+      const t = node('technique', f.ruleId, TECH[f.ruleId] || f.ruleId); t.hits += cnt; t.data = { severity: f.severity, description: f.description, ruleId: f.ruleId };
+      link(ipN, t, cnt, '');
+      const tid = RULE_ATTACK[f.ruleId];
+      if (tid){
+        const m = node('mitre', tid, tid); m.data = { id: tid, name: ATTACK[tid][0], tactic: ATTACK[tid][1] }; m.hits += cnt; link(t, m, cnt, ATTACK[tid][1].toUpperCase() + ' TTP');
+        // MITRE tactic: the kill-chain stage the technique belongs to.
+        const tac = node('tactic', ATTACK[tid][1], ATTACK[tid][1]); tac.data = { name: ATTACK[tid][1] }; link(m, tac, cnt, 'Tactic');
+      }
+      // HTTP status families this finding produced (from f.statuses), as one entity per code.
+      for (const [code, n] of Object.entries(f.statuses || {})){
+        const st = node('status', code, STATUS_LABEL(code)); st.hits += n; st.data = { code, cls: statusClass(code) }; link(t, st, n, fmt(n) + ' replies');
+      }
+      // Day the activity happened, from the report timeline (only days with critical/high hits).
+      const days = new Set([f.first && f.first.slice(0, 10), f.last && f.last.slice(0, 10)].filter(Boolean));
+      for (const day of days){
+        const c = summary.timeline.get(day); if (!c || (c[0] + c[1]) === 0) continue;
+        const dn = node('day', day, day); dn.data = { day, counts: c }; dn.hits += (c[0] + c[1]); link(t, dn, 1, 'Active on');
+      }
+      // Web shell file: the shell rule's own requested file name.
+      if (f.ruleId === 'webshell' || f.ruleId === 'webshell-param' || f.ruleId === 'script-in-upload-dir'){
+        for (const smp of f.samples){ const fl = fieldsOf(smp); const name = fl && fileNameOf(fl.uri); if (name){ const sh = node('shell', name, name); sh.hits += cnt; if (!sh.data.sample){ sh.data = { name, uri: fl.uri, file: smp.file, line: smp.line, sample: smp.text, answered: statusClass(fl.status) === '2xx' }; } link(ipN, sh, cnt, 'Requested shell'); link(sh, node('site', siteOf(smp.file), siteOf(smp.file)), cnt, 'Hosted on'); } }
+      }
+      for (const smp of f.samples){
+        if (!siteOn(smp.file)) continue;
+        const fl = fieldsOf(smp);
+        if (!fl) continue;
+        const site = siteOf(smp.file);
+        if (fl.uri){
+          if (DOMAIN_RULES.has(f.ruleId)){
+            const re = /\b(?:https?|ldaps?|rmi|dns|ftp|tftp|gopher):\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi; let m; const d = decode(fl.uri + (fl.query ? '?' + fl.query : ''));
+            while ((m = re.exec(d)) !== null){ const dn = node('domain', m[1].toLowerCase(), m[1].toLowerCase()); dn.hits++; if (!dn.data.sample){ dn.data = { host: m[1].toLowerCase(), sample: smp.text, file: smp.file, line: smp.line, rule: f.ruleId }; } link(ipN, dn, 1, 'Named in payload'); }
+          }
+          // HTTP method used.
+          if (fl.method){ const md = node('method', fl.method, fl.method); md.hits++; md.data = { method: fl.method }; link(ipN, md, 1, 'Used'); }
+          // Server IP that runs the target (IIS s-ip field).
+          if (fl.serverIp){ const sv = node('serverip', site + '/' + fl.serverIp, fl.serverIp); sv.hits++; sv.data = { ip: fl.serverIp, site, sample: smp.text, file: smp.file, line: smp.line }; link(node('site', site, site), sv, 1, 'Hosted on'); }
+          // Listening port (IIS s-port).
+          if (fl.port){ const pt = node('port', fl.port, fl.port); pt.hits++; pt.data = { port: fl.port }; link(node('site', site, site), pt, 1, 'Listens on'); }
+          // Virtual host (nginx error "host:", or IIS cs-host).
+          if (fl.host){ const hn = node('hostname', fl.host, fl.host); hn.hits++; hn.data = { host: fl.host }; link(node('site', site, site), hn, 1, 'Served by'); }
+          // Query parameters that carried the payload.
+          for (const pn of paramNamesOf(fl.query)){ const pm = node('param', pn, pn + '='); pm.hits++; pm.data = { name: pn }; link(ipN, pm, 1, 'Injected via'); }
+          // User agent (client identity).
+          if (fl.userAgent){ const ua = fl.userAgent; const uaN = node('agent', ua, ua.length > 30 ? ua.slice(0, 29) + '…' : ua); uaN.hits++; uaN.data = { ua, sample: smp.text, file: smp.file, line: smp.line }; link(ipN, uaN, 1, 'Sent as');
+            // An attack tool or a crawler hiding in the agent string.
+            const tk = toolIn(ua); if (tk){ const tl = node('tool', tk, tk); tl.hits++; tl.data = { tool: tk, kind: TOOL_KIND[tk] || 'scanner', ua }; link(ipN, tl, 1, 'Used tool'); link(uaN, tl, 1, 'Identifies tool'); }
+            const bt = botIn(ua); if (bt){ const bn = node('bot', bt, bt); bn.hits++; bn.data = { bot: bt, ua, claimed: bt }; link(ipN, bn, 1, 'Identifies as'); }
+          }
+          // Referer (domain part, to keep the node small).
+          if (fl.referer){ const rd = (/^[a-z]+:\/\/([^/]+)/i.exec(fl.referer) || [, fl.referer])[1]; const rf = node('referer', rd, rd); rf.hits++; rf.data = { referer: fl.referer, host: rd }; link(rf, node('site', site, site), 1, 'Linked from'); }
+          // Username tried (IIS cs-username, nginx third field).
+          if (fl.username){ const un = node('user', fl.username, fl.username); un.hits++; un.data = { user: fl.username, privileged: isPrivilegedUser(fl.username) }; link(ipN, un, 1, f.ruleId.includes('login') || f.ruleId.includes('brute') ? 'Tried login as' : 'Logged in as'); }
+          // Download source named in a payload URL.
+          if (/dl-|wget|curl|certutil|known-exploit|reverse-shell/.test(f.ruleId)){
+            const dl = /\bhttps?:\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})(\/\S*)?/i.exec(decode(fl.uri + (fl.query ? '?' + fl.query : '')));
+            if (dl){ const src = node('download', dl[1].toLowerCase() + (dl[2] || ''), dl[1].toLowerCase()); src.hits++; src.data = { url: dl[0], sample: smp.text, file: smp.file, line: smp.line }; link(ipN, src, 1, 'Downloads from'); }
+          }
+          // IPv6 address seen inside the decoded request.
+          if (IPV6.test(decode(fl.uri))){ const m6 = IPV6.exec(decode(fl.uri))[1]; const n6 = node('ipv6', m6, m6); n6.hits++; n6.data = { ip: m6, sample: smp.text }; link(ipN, n6, 1, 'Named in payload'); }
+        }
+        // CVE ids named in the line, attached to the attack type.
+        for (const cm of smp.text.matchAll(/\bCVE-\d{4}-\d{4,7}\b/gi)){ const cv = node('cve', cm[0].toUpperCase(), cm[0].toUpperCase()); cv.hits++; cv.data = { id: cm[0].toUpperCase(), sample: smp.text, file: smp.file, line: smp.line }; link(t, cv, 1, 'Exploits'); }
+        // Email addresses (skip machine-looking user@host forms).
+        for (const em of smp.text.matchAll(/\b[a-z0-9._%+-]{1,64}@([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/gi)){
+          if (/@\d/.test(em[0])) continue; const ad = node('email', em[0].toLowerCase(), em[0].toLowerCase()); ad.hits++; ad.data = { email: em[0].toLowerCase(), sample: smp.text, file: smp.file }; link(ipN, ad, 1, 'Mentioned');
+        }
+        // File hashes (MD5/SHA1/SHA256) carried in a payload or description.
+        for (const hm of smp.text.matchAll(/\b(?:[a-f0-9]{64}|[a-f0-9]{40}|[a-f0-9]{32})\b/gi)){
+          if (!/[a-f]/i.test(hm[0]) || !/\d/.test(hm[0])) continue; const algo = hm[0].length === 64 ? 'SHA-256' : hm[0].length === 40 ? 'SHA-1' : 'MD5'; const hh = node('hash', hm[0].toLowerCase(), hm[0].slice(0, 12) + '…'); hh.hits++; hh.data = { hash: hm[0].toLowerCase(), algo, sample: smp.text, file: smp.file }; link(t, hh, 1, 'Hash of');
+        }
+        // Payload: the decoded query/target of the strongest sample, shortened for the label.
+        if (!keyOnly && fl && (fl.query || fl.uri) && SEV.indexOf(f.severity) <= 1){
+          const rawPayload = decode((fl.uri || '') + (fl.query ? '?' + fl.query : ''));
+          if (rawPayload.length > 12 && (fl.query || /[%'"<>(){}]|\.\./.test(fl.uri))){
+            const pl = node('payload', f.ruleId + '|' + rawPayload.slice(0, 120), rawPayload.length > 40 ? rawPayload.slice(0, 39) + '…' : rawPayload);
+            pl.hits++; if (!pl.data.sample){ pl.data = { text: rawPayload, sample: smp.text, file: smp.file, line: smp.line, rule: f.ruleId }; } link(ipN, pl, 1, 'Sent payload');
+          }
+        }
+        // URL entity: in "Every link" mode keep every family; key mode keeps the answered-2xx lead.
+        const cls = statusClass(fl.status);
+        const wantUrl = cls === '2xx' || (!keyOnly && cls);
+        if (wantUrl && fl.uri && (keyOnly ? urls < 2 && SEV.indexOf(f.severity) <= 1 : urlBudget > 0)){
+          const path = fl.uri.split('?')[0];
+          const u = node('url', site + path, path.length > 34 ? path.slice(0, 16) + '…' + path.slice(-16) : path);
+          if (!u.data.sample){ u.data = { path, site, sample: smp.text, file: smp.file, line: smp.line, rule: f.ruleId, status: fl.status, cls }; urls++; urlBudget--; }
+          u.hits += (cls === '2xx' ? f.ok : 1); u.data.cls = cls || u.data.cls;
+          link(ipN, u, 1, cls === '2xx' ? 'Got 2xx reply' : cls === '3xx' ? 'Redirected' : cls === '4xx' ? 'Blocked' : 'Requested');
+          link(u, node('site', site, site), 1, 'Hosted on');
+          // File requested (last path segment that looks like a file).
+          const fname = fileNameOf(path);
+          if (fname){ const fk = node('file', site + path, fname); fk.hits++; if (!fk.data.name){ fk.data = { name: fname, kind: fileKind(fname), uri: path, file: smp.file, line: smp.line, sample: smp.text }; } link(u, fk, 1, 'Points at'); }
+        }
+      }
+    }
+  }
+  for (const e of E.values()) if (e.a.type === 'ip' && e.b.type === 'technique') e.label = fmt(e.w) + (e.w === 1 ? ' request' : ' requests');
+
+  // manual edits
+  for (const c of custom.nodes){ const existed = N.has(c.type + ':' + c.key); const n = node(c.type, c.key, c.label); if (!existed) n.custom = true; else n.alsoFrom = c; }
+  for (const l of custom.links){ const a = N.get(l.a), b = N.get(l.b); if (a && b && a !== b) link(a, b, 1, l.label).custom = true; }
+  for (const id of custom.removed) N.delete(id);
+
+  nodes = [...N.values()].filter((n) => !hidden.has(n.type) || (n.custom && !touched.has(n.type)));
+  const keep = new Set(nodes.map((n) => n.id));
+  edges = [...E.values()].filter((e) => keep.has(e.a.id) && keep.has(e.b.id));
+  for (const e of edges){ e.a.deg++; e.b.deg++; }
+  nodes = nodes.filter((n) => n.deg > 0 || n.type === 'ip' || n.custom);
+  const dl = $('allNodes'); dl.textContent = ''; for (const n of nodes) dl.append(el('option',{value:n.label}));
+  $('foldersSum').textContent = 'Folders: ' + (offSites.size ? (allSites.length - offSites.size) + ' of ' + allSites.length : 'all (' + allSites.length + ')');
+  nodeById = new Map(nodes.map((n) => [n.id, n]));
+  for (const n of nodes){ n.s = 1 + Math.min(.45, n.deg * .025); n.r = 17 * n.s; n.rank = 0; }
+  nodes.filter((n) => n.type === 'ip').sort((a, b) => b.deg - a.deg || (b.hits || 0) - (a.hits || 0)).slice(0, 3).forEach((n, i) => { n.rank = i + 1; });
+  if (selected && !nodeById.has(selected.id)) selected = null; else if (selected) selected = nodeById.get(selected.id);
+
+  const counts = {}; for (const n of N.values()) counts[n.type] = (counts[n.type]||0) + 1;
+  const lgBox = $('legend'); lgBox.textContent = '';
+  const lgAll = el('details', { class:'lgAll', ...(legendOpen ? { open:'' } : {}) });
+  lgAll.addEventListener('toggle', () => { legendOpen = lgAll.open; });
+  const lgCount = Object.keys(counts).length;
+  lgAll.append(el('summary', null, el('span',{text:'Legend'}), el('span',{class:'n',text: lgCount + (lgCount === 1 ? ' type' : ' types')})));
+  const lg = el('div',{class:'lgGroups'}); lgAll.append(lg); lgBox.append(lgAll);
+  for (const group of GROUPS){
+    const shown = Object.keys(TYPES).filter((t) => TYPES[t].group === group && counts[t]);
+    if (!shown.length) continue;
+    const on = shown.filter((t) => !hidden.has(t)).length;
+    const det = el('details', { class:'lgGroup', ...(on ? { open:'' } : {}) });
+    const total = shown.reduce((a, t) => a + (counts[t] || 0), 0);
+    det.append(el('summary', null, el('span',{text:group}), el('span',{class:'n',text:fmt(total)})));
+    const body = el('div',{class:'lgBody'});
+    for (const t of shown){
+      const cb = el('input',{type:'checkbox'}); cb.checked = !hidden.has(t) || (!touched.has(t) && nodes.some((n) => n.type === t));
+      cb.addEventListener('change',()=>{ touched.add(t); cb.checked ? hidden.delete(t) : hidden.add(t); build(); });
+      const dot = el('i'); dot.style.background = 'var(--t-' + t + ')';
+      body.append(el('label',null, cb, dot, el('span',{text:TYPES[t].name}), el('span',{class:'n',text:fmt(counts[t]||0)})));
+    }
+    det.append(body);
+    lg.append(det);
+  }
+  $('msg').hidden = nodes.length > 0 || !scans.length;
+  $('start').hidden = !(scans.length === 0 && nodes.length === 0);
+  if ($('start').hidden === false) renderStart();
+  $('legend').hidden = nodes.length === 0;
+  $('hint').hidden = nodes.length === 0;
+  if (!nodes.length && scans.length) $('msg').textContent = offSites.size === allSites.length && allSites.length ? 'No folder is ticked. Open "Folders" and tick at least one.' : 'No attackers match these filters. Lower the severity, tick more folders, or untick "Only attacks answered 2xx".';
+  layout($('optLayout').value, false);
+  renderSide();
+}
+
+/* ───── layout ───── */
+let alpha = 0, raf = 0;
+function layout(kind, reshuffle){
+  if (kind === 'organic'){
+    if (reshuffle) for (const n of nodes){ n.pinned = false; n.x = (Math.random()-.5)*1100; n.y = (Math.random()-.5)*800; }
+    // Settle most of the way before the first paint, then let the last part play out on screen.
+    alpha = 1; for (let i = 0; i < 190; i++) tick();
+    if (autoFit) fit();
+  } else {
+    if (kind === 'hier'){
+      const cols = [['netblock','intel'],['time'],['ip'],['technique','domain'],['mitre','url'],['site']].map((ts) => nodes.filter((n) => ts.includes(n.type)).sort((a,b)=>b.deg-a.deg)).filter((c) => c.length);
+      cols.forEach((col, ci) => col.forEach((n, i) => { n.x = (ci - (cols.length-1)/2) * 330; n.y = (i - (col.length-1)/2) * Math.max(58, Math.min(90, 1100/col.length)); n.pinned = true; }));
+    } else {
+      const all = ['ip','time','netblock','intel','technique','mitre','domain','url','site'].flatMap((t) => nodes.filter((n) => n.type === t).sort((a,b)=>b.deg-a.deg)); const R = Math.max(260, all.length * 13);
+      all.forEach((n, i) => { const a = i / all.length * Math.PI * 2 - Math.PI/2; n.x = Math.cos(a) * R; n.y = Math.sin(a) * R; n.pinned = true; });
+    }
+    alpha = 0; fit();
+  }
+  kick();
+}
+function tick(){
+  const n = nodes.length;
+  for (let i = 0; i < n; i++){
+    const a = nodes[i];
+    for (let j = i + 1; j < n; j++){
+      const b = nodes[j]; let dx = a.x - b.x, dy = (a.y - b.y) * 1.25; let d2 = dx*dx + dy*dy; // labels sit under icons, so keep a little more room vertically
+      if (d2 < 1){ dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
+      if (d2 > 2250000) continue;
+      const f = 34000 / d2 * alpha; const d = Math.sqrt(d2); const fx = dx / d * f, fy = dy / d * f;
+      a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+    }
+    a.vx -= a.x * 0.0045 * alpha; a.vy -= a.y * 0.0045 * alpha;
+  }
+  for (const e of edges){
+    const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y; const d = Math.sqrt(dx*dx + dy*dy) || 1;
+    const lo = Math.min(e.a.deg, e.b.deg), hi = Math.max(e.a.deg, e.b.deg);
+    const rest = 165 + lo * 14 + Math.sqrt(hi) * 22;
+    const f = (d - rest) * 0.04 / Math.sqrt(lo) * alpha; const fx = dx / d * f, fy = dy / d * f;
+    e.a.vx += fx; e.a.vy += fy; e.b.vx -= fx; e.b.vy -= fy;
+  }
+  for (const a of nodes){
+    if (a.pinned || a === dragNode){ a.vx = a.vy = 0; continue; }
+    a.vx *= 0.78; a.vy *= 0.78;
+    const sp = Math.sqrt(a.vx*a.vx + a.vy*a.vy); if (sp > 45){ a.vx *= 45/sp; a.vy *= 45/sp; }
+    a.x += a.vx; a.y += a.vy;
+  }
+  alpha *= 0.985;
+}
+let autoFit = true;
+function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+function frame(){
+  raf = 0;
+  if (alpha > 0.02){ tick(); tick(); if (autoFit && !dragNode) fit(true); kick(); }
+  else if (alpha > 0){ alpha = 0; for (const n of nodes) remembered.set(n.id, { x:n.x, y:n.y, pinned:n.pinned }); }
+  draw();
+}
+
+/* ───── drawing ───── */
+const cv = $('cv'); let ctx = cv.getContext('2d');
+const view = { k: 1, x: 0, y: 0 };
+let W = 0, H = 0, css = {}, paper = null;
+function readCss(){ const s = getComputedStyle(document.documentElement); for (const v of ['paper','panel','text','muted','line','edge','edge-label','accent','critical','high','medium','low','pin','t-ip','t-technique','t-mitre','t-time','t-site','t-url','t-domain','t-netblock','t-intel','t-custom']) css[v] = s.getPropertyValue('--' + v).trim();  for (const k of ['text','muted','accent','panel','critical','high','medium','low']) css[k] = s.getPropertyValue('--b-' + k).trim(); }
+function makePaper(){ // faint speckle so the board reads as paper, not a flat fill
+  const p = document.createElement('canvas'); p.width = p.height = 240; const c = p.getContext('2d');
+  c.fillStyle = css.paper; c.fillRect(0, 0, 240, 240);
+  for (let i = 0; i < 520; i++){ c.fillStyle = 'rgba(90,75,45,' + (Math.random() * .07).toFixed(3) + ')'; c.fillRect(Math.random()*240, Math.random()*240, 1, 1); }
+  paper = ctx.createPattern(p, 'repeat');
+}
+function resize(){ const r = $('wrap').getBoundingClientRect(); const d = window.devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d,0,0,d,0,0); draw(); }
+function fit(soft){
+  if (!nodes.length) return;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const n of nodes){ x0 = Math.min(x0, n.x - 80); x1 = Math.max(x1, n.x + 80); y0 = Math.min(y0, n.y - 40); y1 = Math.max(y1, n.y + 60); }
+  const k = Math.min(1.5, Math.min(W / (x1 - x0), H / (y1 - y0))); const tx = W/2 - (x0 + x1)/2 * k, ty = H/2 - (y0 + y1)/2 * k;
+  if (soft){ view.k += (k - view.k) * .12; view.x += (tx - view.x) * .12; view.y += (ty - view.y) * .12; } else { view.k = k; view.x = tx; view.y = ty; }
+}
+const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); };
+const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+// Each icon is drawn in a 32x32 box centred on 0,0.
+const ICON = {
+  ip(c){ ctx.fillStyle = c; circle(0,0,15); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.strokeRect(-8,-7.5,16,11); line(0,3.5,0,7.5); line(-5,8,5,8); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-3,-5); ctx.lineTo(3,-2); ctx.lineTo(-3,1); ctx.closePath(); ctx.fill(); },
+  technique(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; for (const y of [-3, 3, 9]){ line(-5,y,-12,y - 3); line(5,y,12,y - 3); } line(-3,-12,-6,-15); line(3,-12,6,-15); ctx.beginPath(); ctx.ellipse(0,3,6.5,9.5,0,0,6.2832); ctx.fill(); circle(0,-9,4.2); ctx.fill(); ctx.strokeStyle = css.paper; ctx.lineWidth = 1.4; line(0,-2,0,10); },
+  mitre(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; line(-12,4,12,14); line(12,4,-12,14); circle(0,-4,9.5); ctx.fill(); ctx.beginPath(); ctx.roundRect(-5.5,2,11,7,2); ctx.fill(); ctx.fillStyle = css.paper; circle(-3.6,-4,2.6); ctx.fill(); circle(3.6,-4,2.6); ctx.fill(); ctx.beginPath(); ctx.moveTo(0,-1); ctx.lineTo(-1.6,2.2); ctx.lineTo(1.6,2.2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = css.paper; ctx.lineWidth = 1.1; line(-2,5,-2,9); line(2,5,2,9); },
+  time(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; circle(0,2,11); ctx.stroke(); ctx.fillRect(-2.2,-14,4.4,3.4); line(8.5,-7.5,10.5,-9.5); ctx.lineWidth = 2.2; line(0,2,0,-4.5); line(0,2,4.5,4.5); },
+  site(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeRect(-14,-12,28,18); line(0,6,0,11); ctx.lineCap = 'round'; line(-7,11.5,7,11.5); ctx.font = '700 8.5px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('WWW', 0, -2.6); },
+  url(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.fillRect(-14,-11,28,7); ctx.strokeRect(-14,-11,28,19); ctx.fillStyle = css.paper; circle(-10,-7.5,1.5); ctx.fill(); ctx.fillRect(-6,-9,16,3); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(2,0); ctx.lineTo(12,5); ctx.lineTo(7.5,6.5); ctx.lineTo(10,12); ctx.lineTo(7.5,13); ctx.lineTo(5,7.5); ctx.lineTo(2,10.5); ctx.closePath(); ctx.fill(); },
+  domain(c){ ctx.fillStyle = c; circle(0,0,13); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0,0,5.5,13,0,0,6.2832); ctx.stroke(); line(-13,0,13,0); ctx.beginPath(); ctx.ellipse(0,0,13,5,0,3.3416,6.0832); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0,0,13,5,0,.2,2.9416); ctx.stroke(); },
+  netblock(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; line(0,-9,-10,8); line(0,-9,10,8); line(-10,8,10,8); circle(0,-9,4.6); ctx.fill(); circle(-10,8,4.6); ctx.fill(); circle(10,8,4.6); ctx.fill(); },
+  custom(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(-13,-13,26,26,7); ctx.fill(); ctx.fillStyle = '#fff'; circle(0,-3.5,4.2); ctx.fill(); ctx.beginPath(); ctx.roundRect(-7.5,2.5,15,7,3.5); ctx.fill(); },
+  intel(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; circle(-2.5,-2.5,8.5); ctx.stroke(); ctx.lineWidth = 4; line(4.5,4.5,11.5,11.5); ctx.font = '700 7px ui-monospace,Consolas,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('01', -2.5, -2.2); },
+  // ── Area A additions. All drawn in the same 32x32 box, one stroke weight, no emoji. ──
+  ipv6(c){ ctx.fillStyle = c; circle(0,0,15); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 8px ui-monospace,Consolas,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('::', 0, 0); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; line(-8,5.5,8,5.5); line(-5,8.5,-5,5.5); line(5,8.5,5,5.5); },
+  serverip(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeRect(-13,-9,26,14); ctx.fillRect(-13,-9,26,4); line(-13,10,13,10); ctx.fillStyle = '#fff'; circle(-9,-7,1.4); ctx.fill(); ctx.fillStyle = c; circle(-9,-7,1.4); ctx.fill(); },
+  org(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(12,-7); ctx.lineTo(12,9); ctx.lineTo(-12,9); ctx.lineTo(-12,-7); ctx.closePath(); ctx.stroke(); ctx.fillRect(-13,10,26,3); ctx.fillStyle = css.paper; ctx.fillRect(-4,0,8,9); },
+  hostname(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(-13,-10,26,16,3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; line(-13,2,13,2); ctx.fillStyle = '#fff'; circle(-9.5,-4.5,1.4); ctx.fill(); ctx.fillRect(-5,-5.5,12,1.8); ctx.beginPath(); ctx.moveTo(-6,2); ctx.lineTo(-3,12); ctx.lineTo(1,4); ctx.lineTo(5,12); ctx.lineTo(8,2); ctx.lineTo(8,13); ctx.stroke(); },
+  port(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; circle(0,0,12); ctx.stroke(); ctx.lineWidth = 2; line(-6,-4,6,-4); line(-6,0,6,0); line(-6,4,6,4); circle(7,-8,3); ctx.fill(); },
+  file(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-10,-13); ctx.lineTo(4,-13); ctx.lineTo(11,-6); ctx.lineTo(11,13); ctx.lineTo(-10,13); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(4,-13); ctx.lineTo(4,-6); ctx.lineTo(11,-6); ctx.stroke(); ctx.lineWidth = 1.6; line(-6,-1,7,-1); line(-6,3,7,3); line(-6,7,3,7); },
+  param(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; line(-11,-7,11,-7); ctx.fillRect(-11,-10,22,6); ctx.strokeStyle = css.paper; ctx.lineWidth = 1.8; line(-8,-7,4,-7); ctx.strokeStyle = c; line(-11,2,11,2); ctx.fillRect(-11,-1,16,6); ctx.strokeStyle = css.paper; line(-8,2,1,2); ctx.strokeStyle = c; line(-11,11,11,11); ctx.fillRect(-11,8,9,6); ctx.strokeStyle = css.paper; line(-8,11,-6,11); },
+  method(c){ ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(-1,-11); ctx.lineTo(12,-11); ctx.lineTo(4,-3); ctx.lineTo(12,5); ctx.lineTo(-1,5); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-11,0); ctx.lineTo(-2,0); ctx.stroke(); ctx.lineWidth = 3.2; ctx.lineCap = 'round'; line(4,-3,13,-12); },
+  status(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; circle(0,0,12); ctx.stroke(); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; line(-6,0,6,0); ctx.fillStyle = c; circle(0,-8.5,2.6); ctx.fill(); circle(0,8.5,2.6); ctx.fill(); },
+  agent(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-13,10); ctx.lineTo(-13,-1); ctx.lineTo(13,-1); ctx.lineTo(13,10); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-13,-1); ctx.lineTo(0,-12); ctx.lineTo(13,-1); ctx.stroke(); ctx.beginPath(); ctx.arc(0,4,4,Math.PI,0); ctx.stroke(); line(-6,4,6,4); },
+  tool(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; line(-10,10,6,-6); ctx.beginPath(); ctx.moveTo(4,-8); ctx.lineTo(12,-12); ctx.lineTo(9,-3); ctx.lineTo(11,-1); ctx.lineTo(4,1); ctx.closePath(); ctx.fill(); circle(-11,11,3.4); ctx.fill(); },
+  bot(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-11,-4,22,13,4); ctx.stroke(); circle(0,-9,4); ctx.fill(); line(0,-13,0,-12); circle(0,-14,1.4); ctx.fill(); line(-6,3,-6,8); line(6,3,6,8); ctx.fillStyle = '#fff'; circle(-4.5,-0.5,1.6); ctx.fill(); circle(4.5,-0.5,1.6); ctx.fill(); },
+  referer(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-12,-6); ctx.lineTo(2,-6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-6,6); ctx.lineTo(12,6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(2,-9); ctx.lineTo(10,-3); ctx.lineTo(2,3); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-11,2.5,24,7,3.5); ctx.fill(); },
+  user(c){ ctx.fillStyle = c; circle(0,-4,5.6); ctx.fill(); ctx.beginPath(); ctx.moveTo(-11,13); ctx.arc(0,13,11,Math.PI,0); ctx.closePath(); ctx.fill(); },
+  email(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-13,-9,26,18,3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-13,-9); ctx.lineTo(0,1); ctx.lineTo(13,-9); ctx.stroke(); },
+  tactic(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-1,-13); ctx.lineTo(-1,13); ctx.stroke(); ctx.beginPath(); ctx.moveTo(1,-12); ctx.lineTo(13,-6); ctx.lineTo(1,-1); ctx.closePath(); ctx.fill(); ctx.lineWidth = 3.4; ctx.lineCap = 'round'; line(-1,-13,1,-12); },
+  cve(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(12,-7); ctx.lineTo(12,5); ctx.lineTo(0,13); ctx.lineTo(-12,5); ctx.lineTo(-12,-7); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 10px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 0); },
+  payload(c){ ctx.fillStyle = c; ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(-6,-13); ctx.lineTo(-12,-7); ctx.lineTo(-6,-1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(6,-13); ctx.lineTo(12,-7); ctx.lineTo(6,-1); ctx.stroke(); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; line(-6,2,5,-2); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-10,13); ctx.lineTo(0,6); ctx.lineTo(10,13); ctx.closePath(); ctx.fill(); },
+  shell(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-4,-13); ctx.quadraticCurveTo(11,-12,11,1); ctx.quadraticCurveTo(11,12,-1,13); ctx.quadraticCurveTo(-12,13,-12,2); ctx.quadraticCurveTo(-12,-8,-4,-13); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(-7, i * 4.2); ctx.quadraticCurveTo(0, i * 4.2 - 3, 7, i * 4.2); ctx.stroke(); } },
+  hash(c){ ctx.fillStyle = c; ctx.font = '700 15px ui-monospace,Consolas,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('#', 0, 1); },
+  download(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; line(0,-12,0,5); ctx.beginPath(); ctx.moveTo(-6,-1); ctx.lineTo(0,6); ctx.lineTo(6,-1); ctx.stroke(); ctx.lineWidth = 2.2; line(-11,11,11,11); },
+  logsource(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; ctx.lineJoin = 'round'; for (const y of [-9,-3,3,9]){ ctx.beginPath(); ctx.roundRect(-12, y - 2.2, 24, 4.4, 1.6); ctx.stroke(); } ctx.fillRect(-12,-11.6,10,3); ctx.fillRect(-12,6.6,16,3); },
+  report(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-10,-13); ctx.lineTo(7,-13); ctx.lineTo(11,-9); ctx.lineTo(11,13); ctx.lineTo(-10,13); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(7,-13); ctx.lineTo(7,-9); ctx.lineTo(11,-9); ctx.stroke(); ctx.lineWidth = 1.8; line(-6,-3,6,-3); line(-6,1,6,1); line(-6,5,2,5); },
+  day(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-12,-11,24,22,3); ctx.stroke(); ctx.fillRect(-12,-11,24,6); ctx.fillStyle = css.paper; ctx.fillRect(-8,-8.5,3,1.6); ctx.fillRect(2,-8.5,3,1.6); ctx.fillStyle = c; ctx.fillRect(-7,-1,4,4); ctx.fillRect(-1,-1,4,4); },
+  country(c){ ctx.fillStyle = c; circle(0,0,13); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0,0,6,13,0,0,6.2832); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0,0,13,6,0,0,6.2832); ctx.stroke(); line(-13,0,13,0); },
+  // Investigation entities (manual).
+  person(c){ ctx.fillStyle = c; circle(0,-4.5,5.4); ctx.fill(); ctx.beginPath(); ctx.moveTo(-11,13); ctx.arc(0,13,11,Math.PI,0); ctx.closePath(); ctx.fill(); },
+  actor(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(13,-4); ctx.lineTo(9,12); ctx.lineTo(-9,12); ctx.lineTo(-13,-4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; circle(-4,0,1.8); ctx.fill(); circle(4,0,1.8); ctx.fill(); line(-3,6,3,6); },
+  campaign(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; line(-10,-10,10,10); line(10,-10,-10,10); circle(0,0,4.5); ctx.fill(); circle(-10,-10,3); ctx.fill(); circle(10,-10,3); ctx.fill(); circle(-10,10,3); ctx.fill(); circle(10,10,3); ctx.fill(); },
+  incident(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(12,-8); ctx.lineTo(12,4); ctx.quadraticCurveTo(0,15,-12,4); ctx.lineTo(-12,-8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 0); },
+  malware(c){ ctx.fillStyle = c; ctx.lineWidth = 2.4; ctx.strokeStyle = c; ctx.lineCap = 'round'; circle(0,0,7); ctx.fill(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); ctx.lineTo(Math.cos(a) * 13, Math.sin(a) * 13); ctx.stroke(); } ctx.fillStyle = '#fff'; circle(-2.5,-1,1.5); ctx.fill(); circle(2.5,-1,1.5); ctx.fill(); },
+  account(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; circle(0,0,12); ctx.stroke(); ctx.fillStyle = c; circle(0,-3,3.6); ctx.fill(); ctx.beginPath(); ctx.moveTo(-6,9); ctx.arc(0,9,6,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.strokeStyle = css.paper; ctx.lineWidth = 1.8; line(6.5,6.5,11,11); circle(9,9,2.6); },
+  botnet(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; line(0,0,-10,-8); line(0,0,10,-8); line(0,0,0,11); circle(0,0,4.4); ctx.fill(); circle(-10,-8,3.4); ctx.fill(); circle(10,-8,3.4); ctx.fill(); circle(0,11,3.4); ctx.fill(); },
+  phishsite(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-12,-8,24,16,3); ctx.stroke(); line(-12,-8,0,2); line(12,-8,0,2); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; line(-4,6,4,6); line(0,6,0,11); line(-3,11,3,11); },
+  device(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-12,-9,24,15,2); ctx.stroke(); line(-4,9,4,9); line(-7,6,7,6); ctx.fillStyle = c; ctx.fillRect(-11,-8,22,13); ctx.fillStyle = css.paper; ctx.fillRect(-2,-1,4,3); },
+  server(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-11,-13,22,26,2); ctx.stroke(); line(-11,-4,11,-4); line(-11,5,11,5); circle(-7.5,-8.5,1.5); ctx.fill(); circle(-7.5,0.5,1.5); ctx.fill(); circle(-7.5,9.5,1.5); ctx.fill(); },
+  phone(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-8,-12); ctx.lineTo(4,-12); ctx.quadraticCurveTo(10,-12,10,-4); ctx.lineTo(10,8); ctx.quadraticCurveTo(10,12,5,12); ctx.lineTo(-3,12); ctx.stroke(); circle(-1,7,2); ctx.fill(); },
+  document(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-12,-8); ctx.lineTo(-2,-13); ctx.lineTo(12,4); ctx.lineTo(2,12); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-13,-2,20,7,2); ctx.fill(); },
+  screenshot(c){ ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.roundRect(-12,-10,24,20,2); ctx.stroke(); ctx.strokeRect(-11,-9,22,14); line(-12,8,-6,2); line(-6,2,-1,6); line(-1,6,4,0); line(4,0,12,6); ctx.fillStyle = c; ctx.fillRect(-13,10,26,3); },
+  analyst(c){ ctx.fillStyle = c; circle(0,-3,5); ctx.fill(); ctx.beginPath(); ctx.moveTo(-10,13); ctx.arc(0,13,10,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.strokeStyle = css.paper; ctx.lineWidth = 1.6; line(3,-3,9,-3); circle(6,-3,2.4); },
+  action(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-11,0); ctx.lineTo(-2,-9); ctx.lineTo(11,-9); ctx.lineTo(2,0); ctx.lineTo(11,9); ctx.lineTo(-2,9); ctx.closePath(); ctx.fill(); ctx.strokeStyle = css.paper; ctx.lineWidth = 2; ctx.lineCap = 'round'; line(-4,0,3,0); line(-1,-3,2,-3); line(-1,3,2,3); },
+  note(c){ ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(-11,-11,22,22,2); ctx.fill(); ctx.strokeStyle = css.paper; ctx.lineWidth = 1.6; line(-6,-5,6,-5); line(-6,0,6,0); line(-6,5,2,5); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(2,-13); ctx.lineTo(12,-13); ctx.lineTo(12,-3); ctx.closePath(); ctx.fill(); },
+};
+function star(x, y, r){ ctx.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i * Math.PI/5, rr = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); }
+// Draws one entity icon into a small standalone canvas (for the Add-entity picker and legends).
+// The icon functions close over the shared ctx/circle/line, so swap ctx for the draw and put it back.
+function iconCanvas(type, size, showBg){
+  if (!ICON[type]) return el('span',{class:'ic'});
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  const cvs = document.createElement('canvas'); cvs.width = size * d; cvs.height = size * d;
+  const c2 = cvs.getContext('2d'); c2.setTransform(d, 0, 0, d, 0, 0); c2.lineCap = 'round';
+  const prev = ctx; ctx = c2;
+  const s = size / 40; c2.translate(size / 2, size / 2); c2.scale(s, s);
+  if (showBg){ c2.fillStyle = css.panel; c2.beginPath(); c2.arc(0, 0, 19, 0, 6.2832); c2.fill(); }
+  try { ICON[type](css['t-' + type] || css.text); } catch { /* a bad icon must never break the panel */ }
+  ctx = prev;
+  return el('span', { class:'ic' }, cvs);
+}
+function haloText(text, x, y, color){ ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = css.paper; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y); }
+function draw(){
+  ctx.fillStyle = paper || css.paper; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(view.x, view.y); ctx.scale(view.k, view.k);
+  const focus = selected || hover; let near = null;
+  if (focus){ near = new Set([focus.id]); for (const e of edges){ if (e.a === focus) near.add(e.b.id); else if (e.b === focus) near.add(e.a.id); } }
+  const showEdgeLabels = view.k > .62, showLabels = view.k > .42;
+  for (const e of edges){
+    const on = focus && (e.a === focus || e.b === focus);
+    ctx.globalAlpha = focus ? (on ? 1 : .1) : .9;
+    const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.sqrt(dx*dx + dy*dy) || 1; const ux = dx/d, uy = dy/d;
+    // arrows stop short of both icons, as on a hand-arranged board
+    const ga = e.a.r + 9, gb = e.b.r + (uy < -.3 ? 22 : 11);
+    if (d < ga + gb + 6) continue;
+    const x1 = e.a.x + ux * ga, y1 = e.a.y + uy * ga, x2 = e.b.x - ux * gb, y2 = e.b.y - uy * gb;
+    ctx.strokeStyle = on ? css.accent : css.edge; ctx.fillStyle = ctx.strokeStyle; ctx.lineCap = 'round';
+    ctx.lineWidth = (on ? 1.9 : 1.35) / Math.max(.7, Math.sqrt(view.k));
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * 5, y2 - uy * 5); ctx.stroke();
+    const s = 6.5; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux*s*1.7 - uy*s*.62, y2 - uy*s*1.7 + ux*s*.62); ctx.lineTo(x2 - ux*s*1.25, y2 - uy*s*1.25); ctx.lineTo(x2 - ux*s*1.7 + uy*s*.62, y2 - uy*s*1.7 - ux*s*.62); ctx.closePath(); ctx.fill();
+    if (e.label && (showEdgeLabels || on)){
+      ctx.font = '9.5px system-ui'; ctx.textBaseline = 'middle'; const side = ux * uy >= 0 ? 1 : -1; ctx.textAlign = side > 0 ? 'left' : 'right';
+      haloText(e.label, (x1 + x2)/2 + side * 7, (y1 + y2)/2 - 7, on ? css.accent : css['edge-label']);
+    }
+  }
+  for (const n of nodes){
+    const dim = near && !near.has(n.id);
+    ctx.globalAlpha = dim ? .18 : 1;
+    if (n === selected){ ctx.strokeStyle = css.accent; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]); ctx.strokeRect(n.x - n.r - 7, n.y - n.r - 7, n.r * 2 + 14, n.r * 2 + 14); ctx.setLineDash([]); }
+    ctx.save(); ctx.translate(n.x, n.y); ctx.scale(n.s, n.s); ctx.lineCap = 'butt'; ICON[n.type](css['t-' + n.type]); ctx.restore();
+    if (n.type === 'ip' && n.data.reports && n.data.reports.length > 1){ // seen in several reports: the strongest link between cases
+      const t = String(n.data.reports.length); ctx.font = '700 9.5px system-ui'; const w = Math.max(14, ctx.measureText(t).width + 8); const bx = n.x - n.r * .82 - w / 2, by = n.y + n.r * .45;
+      ctx.fillStyle = css.accent; ctx.beginPath(); ctx.roundRect(bx, by, w, 13, 6.5); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, bx + w / 2, by + 7);
+    }
+    if (n.type === 'ip' && n.data.worst){ ctx.fillStyle = css[n.data.worst] || css.low; circle(n.x + n.r * .78, n.y - n.r * .78, 4.4); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = css.paper; ctx.stroke(); }
+    if (notes[n.id] || (n.type === 'ip' && n.data.ok > 0 && SEV.indexOf(n.data.worst) <= 1)){ ctx.fillStyle = css.pin; star(n.x + n.r * .82, n.y + n.r * .7, 6.4); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#a87400'; ctx.stroke(); }
+    if (n.rank){ // evidence marker tent: most connected attackers, numbered like exhibits at a scene
+      const tx = n.x - n.r - 15, ty = n.y + n.r * .15, w = 19, h = 17;
+      ctx.fillStyle = '#ffc629'; ctx.beginPath(); ctx.moveTo(tx + 3, ty); ctx.lineTo(tx + w - 3, ty); ctx.lineTo(tx + w, ty + h); ctx.lineTo(tx, ty + h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c79300'; ctx.fillRect(tx, ty + h - 2.5, w, 2.5);
+      ctx.fillStyle = '#141414'; ctx.font = '700 12.5px "Barlow Condensed", system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n.rank), tx + w / 2, ty + h / 2);
+    }
+    if (n.pinned && $('optLayout').value === 'organic'){ ctx.fillStyle = css.muted; circle(n.x - n.r * .85, n.y - n.r * .85, 2.2); ctx.fill(); }
+    if (showLabels || n === selected || n === hover || n.deg >= 6){
+      ctx.font = (n === selected ? '600 ' : '') + '11.5px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      haloText(n.label, n.x, n.y + n.r + 5, css.text);
+    }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+/* ───── interaction ───── */
+let dragNode = null, panning = false, moved = false, last = null;
+const toWorld = (ev) => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.k, y: (ev.clientY - r.top - view.y) / view.k }; };
+function pick(p){ for (let i = nodes.length - 1; i >= 0; i--){ const n = nodes[i]; const dx = p.x - n.x, dy = p.y - n.y; if (dx*dx + dy*dy <= (n.r + 5) * (n.r + 5)) return n; } return null; }
+cv.addEventListener('pointerdown', (ev) => { cv.setPointerCapture(ev.pointerId); const p = toWorld(ev); dragNode = pick(p); panning = !dragNode; moved = false; last = { x: ev.clientX, y: ev.clientY }; cv.classList.add('drag'); autoFit = false; });
+cv.addEventListener('pointermove', (ev) => {
+  const p = toWorld(ev);
+  if (dragNode){ if (Math.abs(ev.clientX - last.x) + Math.abs(ev.clientY - last.y) > 3) moved = true; if (moved){ dragNode.x = p.x; dragNode.y = p.y; dragNode.pinned = true; draw(); } }
+  else if (panning){ view.x += ev.clientX - last.x; view.y += ev.clientY - last.y; last = { x: ev.clientX, y: ev.clientY }; moved = true; draw(); }
+  else { const h = pick(p); if (h !== hover){ hover = h; cv.classList.toggle('over', !!h); draw(); } }
+});
+cv.addEventListener('pointerup', () => {
+  cv.classList.remove('drag');
+  if (!moved) select(dragNode);
+  if (dragNode) remembered.set(dragNode.id, { x: dragNode.x, y: dragNode.y, pinned: dragNode.pinned });
+  dragNode = null; panning = false;
+});
+cv.addEventListener('dblclick', (ev) => { const n = pick(toWorld(ev)); if (n && $('optLayout').value === 'organic'){ n.pinned = false; alpha = Math.max(alpha, .3); kick(); } });
+cv.addEventListener('wheel', (ev) => { ev.preventDefault(); autoFit = false; const r = cv.getBoundingClientRect(); const mx = ev.clientX - r.left, my = ev.clientY - r.top; const k = Math.min(4, Math.max(.08, view.k * Math.exp(-ev.deltaY * .0015))); view.x = mx - (mx - view.x) * k / view.k; view.y = my - (my - view.y) * k / view.k; view.k = k; draw(); }, { passive: false });
+function select(n){ selected = n || null; renderSide(); draw(); }
+function focusOn(n){ select(n); autoFit = false; view.k = Math.max(view.k, .9); view.x = W/2 - n.x * view.k; view.y = H/2 - n.y * view.k; draw(); }
+
+/* ───── side panel ───── */
+function neighbours(n){ const out = []; for (const e of edges){ if (e.a === n) out.push({ n: e.b, w: e.w, label: e.label }); else if (e.b === n) out.push({ n: e.a, w: e.w, label: e.label }); } return out.sort((a,b)=>b.w-a.w); }
+function linkList(title, items, showCount){
+  if (!items.length) return [];
+  const ul = el('ul',{class:'links'});
+  for (const it of items.slice(0, 40)){ const dot = el('i'); dot.style.background = 'var(--t-' + it.n.type + ')'; ul.append(el('li',null, el('button',{type:'button',onclick:()=>focusOn(it.n)}, dot, el('span',{class: it.n.type === 'ip' ? 'mono' : '', text: it.n.label})), el('span',{class:'c',text: showCount === false ? (it.label || '') : fmt(it.w)}))); }
+  return [el('h3',{text:title + ' (' + items.length + ')'}), ul, items.length > 40 ? el('div',{class:'muted small',text:'Showing the 40 strongest links.'}) : ''];
+}
+function noteBox(n){
+  const ta = el('textarea',{placeholder:'Write what you checked or concluded about this entity. Saved in this browser.','aria-label':'Investigator note for ' + n.label});
+  ta.value = notes[n.id] || '';
+  ta.addEventListener('input', () => { const v = ta.value.trim(); if (v) notes[n.id] = ta.value; else delete notes[n.id]; saveNotes(); draw(); });
+  return [el('h3',{text:'Investigator note'}), ta];
+}
+/* manual editing: add, link, remove */
+const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function weekdayOf(day){ const d = new Date(day + 'T00:00:00Z'); return Number.isNaN(d.getTime()) ? '' : WEEKDAYS[d.getUTCDay()]; }
+// The stored evidence line for an entity, so every entity shows where it came from.
+function evidenceBox(n){
+  const d = n.data;
+  if (!d || !d.sample || !d.file) return '';
+  return el('div',null, el('h3',{text:'Evidence'}), el('div',{class:'muted small',text:d.file + (d.line != null ? ' line ' + fmt(d.line) : '')}), el('pre',{text:d.sample}));
+}
+function addEntity(type, label){
+  label = label.trim(); if (!label) return 'Type a name for the entity.';
+  const id = type + ':' + label;
+  custom.removed = custom.removed.filter((x) => x !== id);
+  if (!nodeById.has(id) && !custom.nodes.some((c) => c.type === type && c.key === label)) custom.nodes.push({ type, key: label, label });
+  saveCustom(); build();
+  const n = nodeById.get(id); if (n) focusOn(n);
+  return '';
+}
+function removeEntity(n){
+  if (n.custom){ custom.nodes = custom.nodes.filter((c) => c.type + ':' + c.key !== n.id); custom.links = custom.links.filter((l) => l.a !== n.id && l.b !== n.id); }
+  else if (!custom.removed.includes(n.id)) custom.removed.push(n.id);
+  delete notes[n.id]; saveNotes(); saveCustom(); selected = null; build();
+}
+function addForm(){
+  let chosen = 'custom';
+  const grid = el('div',{class:'pickGrid', role:'listbox', 'aria-label':'Entity type'});
+  const nowIc = el('span',{class:'pickNow'});
+  const readonly = el('input',{type:'text', id:'addName', placeholder:'Name, e.g. 203.0.113.9 or "Admin laptop"', 'aria-label':'Entity name'});
+  const err = el('p',{class:'err',role:'alert'});
+  const btns = [];
+  const renderNow = () => { nowIc.textContent = ''; nowIc.append(iconCanvas(chosen, 24), el('span',null, document.createTextNode('Type: ')), el('b',{text:TYPES[chosen].name})); };
+  for (const t of MANUAL){
+    const b = el('button',{ type:'button', class:'pick', role:'option', 'aria-pressed':'false', 'aria-label':TYPES[t].name, 'data-type':t },
+      iconCanvas(t, 34), el('span',{class:'nm', text:TYPES[t].name}));
+    b.addEventListener('click', () => { chosen = t; for (const x of btns) x.setAttribute('aria-pressed', String(x === b)); renderNow(); readonly.focus(); });
+    b.addEventListener('keydown', (ev) => {
+      const i = btns.indexOf(b);
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown'){ ev.preventDefault(); btns[(i + 1) % btns.length].focus(); }
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp'){ ev.preventDefault(); btns[(i - 1 + btns.length) % btns.length].focus(); }
+      else if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); b.click(); }
+    });
+    b.setAttribute('aria-pressed', String(t === chosen));
+    btns.push(b); grid.append(b);
+  }
+  renderNow();
+  return [
+    el('h3',{text:'Add an entity'}),
+    el('p',{class:'muted small',style:'margin:0 0 6px',text:'Pick the type by its icon, name it, and add it. For people, organisations, threat actors, campaigns and other facts the logs do not contain. Link it to anything on the map afterwards.'}),
+    el('form',{class:'edit pickWrap', onsubmit:(e)=>{ e.preventDefault(); err.textContent = addEntity(chosen, readonly.value); }},
+      grid, nowIc, readonly,
+      el('div',{class:'row'}, el('button',{type:'submit',text:'Add to map'})), err),
+  ];
+}
+function editTools(n){
+  const to = el('input',{type:'text',list:'allNodes',placeholder:'Link to: type an entity name','aria-label':'Entity to link to'});
+  const lab = el('input',{type:'text',placeholder:'Link label, e.g. Same operator','aria-label':'Link label'});
+  const err = el('p',{class:'err',role:'alert'});
+  const form = el('form',{class:'edit',onsubmit:(e)=>{ e.preventDefault();
+    const q = to.value.trim().toLowerCase(); const m = nodes.find((x) => x.label.toLowerCase() === q && x !== n);
+    if (!m){ err.textContent = 'No entity on the map has that name. Pick one from the suggestions, or add it first.'; return; }
+    custom.links.push({ a: n.id, b: m.id, label: lab.value.trim() }); saveCustom(); build(); select(nodeById.get(n.id)); }},
+    to, lab, el('div',{class:'row'}, el('button',{type:'submit',text:'Add link'}), el('button',{type:'button',class:'danger',text: n.custom ? 'Delete entity' : 'Remove from map',onclick:()=>removeEntity(n)})), err);
+  const mine = custom.links.filter((l) => l.a === n.id || l.b === n.id);
+  const out = [el('h3',{text:'Edit the map'}), form];
+  if (mine.length){
+    const ul = el('ul',{class:'links'});
+    for (const l of mine){ const other = nodeById.get(l.a === n.id ? l.b : l.a); if (!other) continue; ul.append(el('li',null, el('button',{type:'button',onclick:()=>focusOn(other)}, el('span',{text:(l.label ? l.label + ': ' : '') + other.label})), el('button',{type:'button',class:'danger',style:'flex:none;padding:2px 8px',text:'Delete link',onclick:()=>{ custom.links = custom.links.filter((x) => x !== l); saveCustom(); build(); select(nodeById.get(n.id)); }}))); }
+    out.push(el('h3',{text:'Links you added'}), ul);
+  }
+  return out;
+}
+function renderSide(){
+  const s = $('side'); s.textContent = '';
+  const n = selected;
+  if (n && n.custom){
+    const dot = el('i'); dot.style.background = 'var(--t-' + n.type + ')';
+    const c = custom.nodes.find((x) => x.type + ':' + x.key === n.id) || {};
+    s.append(el('div',{class:'type entityHead'}, iconCanvas(n.type, 22, true), el('span',null, document.createTextNode(TYPES[n.type].name + (c.src ? ' (imported)' : ' (added by you)')))), el('h2',{text:n.label}),
+      c.src && c.type !== 'document' ? el('div',null, el('h3',{text:'Evidence'}), el('div',{class:'muted small',text:'From ' + c.src}), c.info ? el('pre',{text:c.info}) : '') : c.info ? el('p',{class:'muted small',text:c.info}) : '',
+      ...noteBox(n), ...editTools(n), ...linkList('Linked entities', neighbours(n), false),
+      el('p',{style:'margin-top:16px'}, el('button',{type:'button',onclick:()=>select(null),text:'Back to overview'})));
+    return;
+  }
+  if (!n){
+    const tot = {}; for (const x of nodes) tot[x.type] = (tot[x.type]||0) + 1;
+    if (!scans.length) s.append(el('h2',{text:'Blank board'}), el('p',{class:'muted',text:'Add entities below, import report files with Import files, or load a scan from Scans. Click an entity to link it to another, write a note on it, or remove it.'}),
+      nodes.length ? el('h3',{text:'On the map now'}) : '',
+      !nodes.length ? '' : el('dl',null, ...Object.keys(TYPES).filter((t)=>tot[t]).flatMap((t)=>[el('dt',{text:TYPES[t].name}), el('dd',{text:fmt(tot[t])})]), el('dt',{text:'Links'}), el('dd',{text:fmt(edges.length)})));
+    else s.append(el('h2',{text:'How to read this map'}),
+      el('p',{class:'muted',text:'Every icon is an entity pulled from the scan, and every arrow says how two entities are related. An attacker IP points to the attack types it used, each attack type points to its MITRE ATT&CK technique, and the IP also points to the sites it targeted, when it was first and last seen, any URL that answered 2xx and any outside domain named in its payloads.'}),
+      el('p',{class:'muted',text:'A gold star marks an attacker whose critical or high attack got a 2xx reply, or any entity you wrote a note on. Click an entity for its evidence.'}),
+      el('h3',{text:'On the map now'}),
+      el('dl',null, ...Object.keys(TYPES).filter((t)=>tot[t]).flatMap((t)=>[el('dt',{text:TYPES[t].name}), el('dd',{text:fmt(tot[t])})]), el('dt',{text:'Links'}), el('dd',{text:fmt(edges.length)})));
+    const hubs = nodes.filter((x)=>x.type==='ip').sort((a,b)=>b.deg-a.deg||b.hits-a.hits).slice(0,8).map((x)=>({ n:x, w:x.hits }));
+    s.append(...linkList('Most connected attackers', hubs));
+    const noted = nodes.filter((x)=>notes[x.id]).map((x)=>({ n:x, w:0, label:'note' }));
+    s.append(...linkList('Entities with notes', noted, false));
+    s.append(...addForm());
+    if (custom.removed.length) s.append(el('h3',{text:'Removed entities'}), el('p',{class:'muted small',text: custom.removed.length + ' removed from this map: ' + custom.removed.slice(0, 6).map((x) => x.slice(x.indexOf(':') + 1).split('|')[0]).join(', ') + (custom.removed.length > 6 ? ' and more' : '') + '.'}), el('button',{type:'button',text:'Restore all removed',onclick:()=>{ custom.removed = []; saveCustom(); build(); }}));
+    return;
+  }
+  const dot = el('i'); dot.style.background = 'var(--t-' + n.type + ')';
+  s.append(el('div',{class:'type entityHead'}, iconCanvas(n.type, 22, true), el('span',null, document.createTextNode(TYPES[n.type].name))), el('h2',{class: n.type === 'ip' || n.type === 'netblock' ? 'mono' : '', text: n.type === 'url' ? n.data.path : n.label}));
+  const nb = neighbours(n); const of = (t) => nb.filter((x)=>x.n.type === t);
+  if (n.type === 'ip'){
+    const d = n.data; const rep = d.rep;
+    s.append(el('dl',null, el('dt',{text:'Worst severity'}), el('dd',null, el('span',{class:'sev ' + d.worst, text:d.worst})), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(d.hits)}), el('dt',{text:'Answered 2xx'}), el('dd',{text:fmt(d.ok)}), el('dt',{text:'First seen'}), el('dd',{text:d.first||'unknown'}), el('dt',{text:'Last seen'}), el('dd',{text:d.last||'unknown'}),
+      rep && rep.abuse && rep.abuse.score != null ? el('dt',{text:'AbuseIPDB'}) : null, rep && rep.abuse && rep.abuse.score != null ? el('dd',{text:rep.abuse.score + '% ' + (rep.abuse.country||'') + ' ' + (rep.abuse.isp||'')}) : null,
+      rep && rep.vt && rep.vt.found ? el('dt',{text:'VirusTotal'}) : null, rep && rep.vt && rep.vt.found ? el('dd',{text:rep.vt.malicious + ' engines say malicious'}) : null));
+    const reps = d.reports || scans;
+    s.append(el('h3',{text: reps.length > 1 ? 'Seen in ' + reps.length + ' reports' : 'Report'}), el('ul',{class:'links'}, ...reps.map((r) => el('li',null, el('a',{href:'/reports/' + encodeURIComponent(r) + '/report.html#q=' + encodeURIComponent(n.key), text:r}), el('span',{class:'c',text:'open findings for this IP'})))));
+    s.append(...noteBox(n), ...linkList('Attack types used', of('technique')), ...linkList('Sites targeted', of('site')), ...linkList('URLs answered 2xx', of('url')), ...linkList('Domains in payloads', of('domain')), ...linkList('Netblock', of('netblock'), false));
+    const ai = d.findings.find((f)=>f.ai); if (ai) s.append(el('h3',{text:'AI assessment'}), el('p',{text: ai.ai.verdict + ': ' + ai.ai.explanation}));
+    const f0 = d.findings[0]; if (f0 && f0.samples[0]) s.append(el('h3',{text:'Sample line (' + (TECH[f0.ruleId]||f0.ruleId) + ')'}), el('div',{class:'muted small',text:f0.samples[0].file + ' line ' + fmt(f0.samples[0].line)}), el('pre',{text:f0.samples[0].text}));
+  } else if (n.type === 'technique'){
+    s.append(el('dl',null, el('dt',{text:'Severity'}), el('dd',null, el('span',{class:'sev ' + n.data.severity, text:n.data.severity})), el('dt',{text:'Rule'}), el('dd',{class:'mono',text:n.data.ruleId}), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)})), el('p',{class:'muted',style:'margin-top:10px',text:n.data.description}));
+    s.append(...noteBox(n), ...linkList('MITRE ATT&CK', of('mitre'), false), ...linkList('Attackers using it', of('ip')));
+  } else if (n.type === 'mitre'){
+    const url = 'https://attack.mitre.org/techniques/' + n.data.id.replace('.', '/') + '/';
+    s.append(el('dl',null, el('dt',{text:'Technique'}), el('dd',{text:n.data.name}), el('dt',{text:'Tactic'}), el('dd',{text:n.data.tactic}), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)})),
+      el('p',{class:'muted small',style:'margin-top:10px',text:'A best-fit mapping from the detection rule to ATT&CK, meant to help you write up the case. Confirm it against the evidence.'}),
+      el('p',null, el('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:'Open ' + n.data.id + ' on attack.mitre.org'})));
+    s.append(...noteBox(n), ...linkList('Attack types mapped here', of('technique')));
+  } else if (n.type === 'time'){
+    const ipN = nodeById.get('ip:' + n.data.ip);
+    s.append(el('p',{class:'muted',text:n.data.what + ' for this attacker, exactly as written in the log. IIS logs are normally UTC; nginx, PHP and syslog use the server local time.'}), ...noteBox(n), ...(ipN ? linkList('Attacker', [{ n: ipN, w: 0, label: n.data.what }], false) : []));
+  } else if (n.type === 'site'){
+    s.append(el('dl',null, el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)}), el('dt',{text:'Attackers'}), el('dd',{text:fmt(of('ip').length)})), el('p',{class:'muted small',style:'margin-top:10px',text:'A target site is the log folder (for IIS, the site ID such as W3SVC78) or the log file the attack was recorded in.'}));
+    s.append(...noteBox(n), ...linkList('URLs answered 2xx', of('url')), ...linkList('Attackers', of('ip')));
+  } else if (n.type === 'url'){
+    s.append(el('dl',null, el('dt',{text:'Site'}), el('dd',{text:n.data.site}), el('dt',{text:'2xx replies'}), el('dd',{text:fmt(n.hits)}), el('dt',{text:'Flagged as'}), el('dd',{text:TECH[n.data.rule]||n.data.rule})), el('p',{class:'muted small',style:'margin-top:10px',text:'The server answered 2xx to a request that matched an attack rule. Check whether this page exists and what it returned.'}));
+    s.append(...noteBox(n), el('h3',{text:'Sample line'}), el('div',{class:'muted small',text:n.data.file + ' line ' + fmt(n.data.line)}), el('pre',{text:n.data.sample}), ...linkList('Requested by', of('ip')));
+  } else if (n.type === 'domain'){
+    s.append(el('p',{class:'muted',text:'This outside host appears inside attack payloads, for example as a download source or a callback address. Worth a reputation lookup and a search of outbound firewall or DNS logs.'}), ...noteBox(n), ...linkList('Used by', of('ip')));
+  } else if (n.type === 'intel'){
+    const r = n.data.rep;
+    s.append(el('dl',null, r.abuse && r.abuse.score != null ? el('dt',{text:'Abuse score'}) : null, r.abuse && r.abuse.score != null ? el('dd',{text:r.abuse.score + '% from ' + fmt(r.abuse.reports) + ' reports'}) : null, r.abuse && r.abuse.isp ? el('dt',{text:'ISP'}) : null, r.abuse && r.abuse.isp ? el('dd',{text:r.abuse.isp}) : null, r.vt && r.vt.found ? el('dt',{text:'VirusTotal'}) : null, r.vt && r.vt.found ? el('dd',{text:r.vt.malicious + ' malicious, ' + r.vt.suspicious + ' suspicious'}) : null), ...noteBox(n), ...linkList('Attacker', of('ip'), false));
+  } else if (n.type === 'netblock'){
+    s.append(el('p',{class:'muted',text:'Several attackers on the map come from this /24 range, which often means one operator or one hosting provider.'}), ...noteBox(n), ...linkList('Attackers in this range', of('ip'), false));
+  } else if (n.type === 'ipv6'){
+    s.append(el('p',{class:'muted',text:'An IPv6 address seen in the logs (as the client, or inside a payload).'}), ...noteBox(n), evidenceBox(n), ...linkList('Linked attackers', of('ip'), false));
+  } else if (n.type === 'serverip'){
+    s.append(el('dl',null, el('dt',{text:'Server IP'}), el('dd',{class:'mono',text:n.data.ip}), el('dt',{text:'Site'}), el('dd',{text:n.data.site})), el('p',{class:'muted small',style:'margin-top:10px',text:'The IIS s-ip field: the address the server bound the request to. It ties the attacker to the exact host, not just the site.'}), ...noteBox(n), evidenceBox(n), ...linkList('Site', of('site'), false));
+  } else if (n.type === 'org'){
+    s.append(el('dl',null, el('dt',{text:'Organisation'}), el('dd',{text:n.data.isp}), n.data.country ? el('dt',{text:'Country'}) : null, n.data.country ? el('dd',{text:n.data.country}) : null), el('p',{class:'muted small',style:'margin-top:10px',text:'From threat intel (AbuseIPDB ISP or VirusTotal owner). Useful to spot one provider hosting several attackers.'}), ...noteBox(n), ...linkList('Attacker', of('ip'), false));
+  } else if (n.type === 'hostname'){
+    s.append(el('dl',null, el('dt',{text:'Host'}), el('dd',{class:'mono',text:n.data.host})), el('p',{class:'muted small',style:'margin-top:10px',text:'The virtual host on the server (nginx error "host:", or IIS cs-host). Two sites can live on one host.'}), ...noteBox(n), ...linkList('Site', of('site'), false));
+  } else if (n.type === 'port'){
+    s.append(el('dl',null, el('dt',{text:'Port'}), el('dd',{class:'mono',text:n.data.port}), el('dt',{text:'Service'}), el('dd',{text: n.data.port === '443' ? 'HTTPS' : n.data.port === '80' ? 'HTTP' : 'other'})), ...noteBox(n), ...linkList('Site', of('site'), false));
+  } else if (n.type === 'method'){
+    s.append(el('dl',null, el('dt',{text:'Method'}), el('dd',{class:'mono',text:n.data.method}), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)})), ...noteBox(n), ...linkList('Attackers', of('ip')));
+  } else if (n.type === 'status'){
+    s.append(el('dl',null, el('dt',{text:'Status'}), el('dd',{class:'mono',text:n.data.code}), el('dt',{text:'Family'}), el('dd',{text:n.data.cls + (n.data.cls === '2xx' ? ' (answered)' : n.data.cls === '4xx' ? ' (blocked or not found)' : '')}), el('dt',{text:'Replies'}), el('dd',{text:fmt(n.hits)})), el('p',{class:'muted small',style:'margin-top:10px',text:'The HTTP reply codes this attack type produced. 2xx means the server answered the attack; 4xx usually means it was blocked.'}), ...noteBox(n), ...linkList('Attack types', of('technique')));
+  } else if (n.type === 'param'){
+    s.append(el('p',{class:'muted',text:'A query parameter that carried part of the attack (for example id=, q= or cmd=). This is where the payload was injected.'}), ...noteBox(n), ...linkList('Attackers', of('ip')));
+  } else if (n.type === 'file'){
+    s.append(el('dl',null, el('dt',{text:'File'}), el('dd',{class:'mono',text:n.data.name}), el('dt',{text:'Kind'}), el('dd',{text:n.data.kind}), el('dt',{text:'Requested path'}), el('dd',{class:'mono',text:n.data.uri})), el('p',{class:'muted small',style:'margin-top:10px',text:'The file the server was asked for. Config or secret files (.env, .ini), backups (.sql, .bak) and scripts (.php, .aspx) are the dangerous ones.'}), ...noteBox(n), evidenceBox(n), ...linkList('Requested in URL', of('url'), false));
+  } else if (n.type === 'logsource'){
+    s.append(el('dl',null, el('dt',{text:'Log type'}), el('dd',{text:n.data.kind}), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)})), el('p',{class:'muted small',style:'margin-top:10px',text:'Which kind of log recorded this activity. Useful when asking the owner for more of the same source.'}), ...noteBox(n), ...linkList('Attackers', of('ip')));
+  } else if (n.type === 'agent'){
+    s.append(el('dl',null, el('dt',{text:'User agent'}), el('dd',{class:'mono',text:n.data.ua})), ...noteBox(n), evidenceBox(n), ...linkList('Sent by', of('ip')), ...linkList('Tools', of('tool'), false));
+  } else if (n.type === 'tool'){
+    s.append(el('dl',null, el('dt',{text:'Tool'}), el('dd',{class:'mono',text:n.data.tool}), el('dt',{text:'Kind'}), el('dd',{text:n.data.kind}), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)})), el('p',{class:'muted small',style:'margin-top:10px',text:'A known attack tool, recognised from its user agent. When several attackers share one tool, they may be one operator using a hosting range.'}), ...noteBox(n), ...linkList('Attackers using it', of('ip')));
+  } else if (n.type === 'bot'){
+    s.append(el('dl',null, el('dt',{text:'Identifies as'}), el('dd',{text:n.data.bot}), el('dt',{text:'Claimed user agent'}), el('dd',{class:'mono',text:n.data.ua})), el('p',{class:'muted small',style:'margin-top:10px',text:'A crawler or monitor. If a bot name appears from an address outside its owner\u2019s range, treat it as spoofed.'}), ...noteBox(n), ...linkList('Seen from', of('ip'), false));
+  } else if (n.type === 'referer'){
+    s.append(el('dl',null, el('dt',{text:'Referer host'}), el('dd',{class:'mono',text:n.data.host})), el('p',{class:'muted small',style:'margin-top:10px',text:'Where the request said it came from. An external referer on an attack request can point at the operator\u2019s own page.'}), ...noteBox(n), ...linkList('Links to site', of('site'), false));
+  } else if (n.type === 'user'){
+    s.append(el('dl',null, el('dt',{text:'Username'}), el('dd',{class:'mono',text:n.data.user}), el('dt',{text:'Privileged'}), el('dd',{text: n.data.privileged ? 'yes' : 'no'}), el('dt',{text:'Matching lines'}), el('dd',{text:fmt(n.hits)})), el('p',{class:'muted small',style:'margin-top:10px',text:'A username the attacker tried or used, from the IIS cs-username field, the FTP user or the log text.'}), ...noteBox(n), ...linkList('Attackers', of('ip')));
+  } else if (n.type === 'email'){
+    s.append(el('p',{class:'muted',text:'An email address that appears in the logs, for example in a payload or an error message.'}), ...noteBox(n), ...linkList('Seen with', of('ip'), false));
+  } else if (n.type === 'tactic'){
+    s.append(el('dl',null, el('dt',{text:'Tactic'}), el('dd',{text:n.data.name}), el('dt',{text:'Techniques here'}), el('dd',{text:fmt(of('mitre').length)})), el('p',{class:'muted small',style:'margin-top:10px',text:'A stage of the ATT&CK kill chain. Several tactics firing in order tells the story of the intrusion.'}), ...noteBox(n), ...linkList('ATT&CK techniques', of('mitre'), false));
+  } else if (n.type === 'cve'){
+    s.append(el('dl',null, el('dt',{text:'CVE'}), el('dd',{class:'mono',text:n.data.id})), el('p',null, el('a',{href:'https://nvd.nist.gov/vuln/detail/' + n.data.id,target:'_blank',rel:'noopener noreferrer',text:'Open ' + n.data.id + ' on nvd.nist.gov'})), el('p',{class:'muted small',style:'margin-top:10px',text:'A vulnerability the payload tried to use. Confirm the target software version really is affected before calling it a breach.'}), ...noteBox(n), evidenceBox(n), ...linkList('Attack types', of('technique')));
+  } else if (n.type === 'payload'){
+    s.append(el('p',{class:'muted',text:'The decoded attack payload as sent, taken from the strongest sample line.'}), el('pre',{text:n.data.text}), ...noteBox(n), evidenceBox(n), ...linkList('Sent by', of('ip'), false));
+  } else if (n.type === 'shell'){
+    s.append(el('dl',null, el('dt',{text:'Shell file'}), el('dd',{class:'mono',text:n.data.name}), el('dt',{text:'Requested path'}), el('dd',{class:'mono',text:n.data.uri}), el('dt',{text:'Answered'}), el('dd',{text: n.data.answered ? '2xx (the server replied)' : 'not found'})), el('p',{class:'muted small',style:'margin-top:10px',text:'A file the attacker asked for that is named like a web shell. Check whether it exists on disk and who put it there.'}), ...noteBox(n), evidenceBox(n), ...linkList('Site', of('site'), false));
+  } else if (n.type === 'hash'){
+    s.append(el('dl',null, el('dt',{text:'Hash'}), el('dd',{class:'mono',text:n.data.hash}), el('dt',{text:'Algorithm'}), el('dd',{text:n.data.algo})), el('p',{class:'muted small',style:'margin-top:10px',text:'A file hash from a payload or the report\u2019s IOC list. Look it up on a malware reputation service.'}), ...noteBox(n), evidenceBox(n), ...linkList('Attack types', of('technique'), false));
+  } else if (n.type === 'download'){
+    s.append(el('dl',null, el('dt',{text:'Download URL'}), el('dd',{class:'mono',text:n.data.url})), el('p',{class:'muted small',style:'margin-top:10px',text:'A URL inside a download or exploit payload: where the attacker tried to fetch the next stage from.'}), ...noteBox(n), evidenceBox(n), ...linkList('Downloaded by', of('ip'), false));
+  } else if (n.type === 'report'){
+    s.append(el('dl',null, el('dt',{text:'Report'}), el('dd',{text:n.data.id})), el('p',null, el('a',{href:'/reports/' + encodeURIComponent(n.data.id) + '/report.html',text:'Open ' + n.data.id})), el('p',{class:'muted small',style:'margin-top:10px',text:'One of the scans on this map. Entities linked here appear in that scan.'}), ...linkList('Entities in this report', neighbours(n).map((x)=>({n:x.n, w:x.w})), false));
+  } else if (n.type === 'day'){
+    const c = n.data.counts || [];
+    s.append(el('dl',null, el('dt',{text:'Day'}), el('dd',{class:'mono',text:n.data.day}), el('dt',{text:'Weekday'}), el('dd',{text:weekdayOf(n.data.day)}), el('dt',{text:'Critical / high'}), el('dd',{text:fmt(c[0]||0) + ' / ' + fmt(c[1]||0)})), el('p',{class:'muted small',style:'margin-top:10px',text:'A day with critical or high severity hits, from the report timeline. Weekend or out-of-hours activity can matter.'}), ...noteBox(n), ...linkList('Attack types active', of('technique'), false));
+  } else if (n.type === 'country'){
+    s.append(el('dl',null, el('dt',{text:'Country'}), el('dd',{text:n.data.code})), el('p',{class:'muted small',style:'margin-top:10px',text:'From threat intel only. Useful to compare where attackers are hosted against where the business operates.'}), ...noteBox(n), ...linkList('Attackers located here', of('ip'), false));
+  } else {
+    s.append(el('p',{class:'muted',text:'Everything this entity links to on the map.'}), ...noteBox(n), evidenceBox(n), ...linkList('Linked entities', neighbours(n), false));
+  }
+  s.append(...editTools(n));
+  s.append(el('p',{style:'margin-top:16px'}, el('button',{type:'button',onclick:()=>select(null),text:'Back to overview'})));
+}
+
+/* ───── controls ───── */
+function filtersText(){ const sev = ['Critical','High+','Medium+','All'][Number($('optSev').value)]; $('filtersSum').textContent = 'Filters: ' + sev + ', top ' + $('optTop').value + ($('optOk').checked ? ', 2xx only' : ''); }
+for (const id of ['optTop','optSev','optOk','optDetail']) $(id).addEventListener('change', () => { filtersText(); autoFit = true; build(); });
+filtersText();
+$('optLayout').addEventListener('change', () => { autoFit = true; if ($('optLayout').value === 'organic') for (const n of nodes) n.pinned = false; layout($('optLayout').value, false); });
+$('btnScatter').onclick = () => { autoFit = true; remembered.clear(); $('optLayout').value = 'organic'; layout('organic', true); };
+$('btnFit').onclick = () => { fit(); draw(); };
+$('btnPng').onclick = () => { cv.toBlob((b) => { const a = el('a',{href:URL.createObjectURL(b),download:'link-map-' + (scans.join('+') || 'empty') + '.png'}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }); };
+$('search').addEventListener('input', () => { const q = $('search').value.trim().toLowerCase(); if (!q) return; const hit = nodes.find((n) => n.label.toLowerCase() === q) || nodes.find((n) => n.label.toLowerCase().startsWith(q)) || nodes.find((n) => n.label.toLowerCase().includes(q)); if (hit) focusOn(hit); });
+window.addEventListener('resize', resize);
+window.addEventListener('lc-theme', () => { readCss(); makePaper(); renderSide(); draw(); });
+if (document.fonts) document.fonts.ready.then(() => draw());
+$('btnAdd').onclick = () => { select(null); const i = $('addName'); if (i){ i.scrollIntoView({ block: 'center' }); i.focus(); } };
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Delete' && selected && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) removeEntity(selected); });
+document.addEventListener('pointerdown', (ev) => { for (const d of [$('folders'), $('reportsPick'), $('filters')]) if (d.open && !d.contains(ev.target)) d.open = false; });
+function renderFolders(){
+  const box = $('folderList'); box.textContent = '';
+  for (const s of allSites){
+    const cb = el('input',{type:'checkbox'}); cb.checked = !offSites.has(s.name);
+    cb.addEventListener('change', () => { cb.checked ? offSites.delete(s.name) : offSites.add(s.name); autoFit = true; build(); });
+    box.append(el('label',null, cb, el('span',{text:s.name}), el('span',{class:'n',text:fmt(s.hits)})));
+  }
+}
+$('fAll').onclick = () => { offSites.clear(); renderFolders(); autoFit = true; build(); };
+$('fNone').onclick = () => { for (const s of allSites) offSites.add(s.name); renderFolders(); autoFit = true; build(); };
+
+/* ───── reports ───── */
+async function fetchReport(id){
+  if (loaded.has(id)) return loaded.get(id);
+  const base = '/reports/' + encodeURIComponent(id) + '/';
+  const [sm, fl] = await Promise.all([fetch(base + 'summary.json'), fetch(base + 'findings.jsonl')]);
+  if (!sm.ok || !fl.ok) throw new Error('The results of ' + id + ' could not be loaded. It may have been deleted');
+  const r = { summary: await sm.json(), findings: [] };
+  for (const line of (await fl.text()).split('\n')){ if (!line) continue; const f = JSON.parse(line); if (f.ip) r.findings.push(f); }
+  loaded.set(id, r);
+  return r;
+}
+// Merges the ticked reports: the same IP becomes one entity that remembers every report it came from.
+async function loadSelection(){
+  const many = scans.length > 1;
+  $('msg').hidden = !scans.length; $('msg').textContent = 'Loading ' + scans.join(', ');
+  $('start').hidden = true;
+  history.replaceState(null, '', scans.length ? '?' + scans.map((s) => 'scan=' + encodeURIComponent(s)).join('&') : location.pathname);
+  document.title = 'Link map · ' + (scans.join(' + ') || 'blank board') + ' · Logs Checker';
+  $('reportsSum').textContent = scans.length === 0 ? 'Scans: none' : scans.length === 1 ? 'Scan: ' + scans[0] : 'Scans: ' + scans.length + ' of ' + allReports.length;
+  $('folders').hidden = $('filters').hidden = !scans.length;
+  $('reportLink').hidden = scans.length !== 1;
+  if (scans.length === 1) $('reportLink').href = '/reports/' + encodeURIComponent(scans[0]) + '/report.html';
+  renderReports();
+  // Hand-made and imported entities follow you to a new choice of scans that has none of its own yet.
+  const carry = { nodes: custom.nodes.slice(), links: custom.links.slice() };
+  byIp = new Map(); intel = {}; summary = { ips: [], timeline: new Map() }; loadCustom(); selected = null;
+  if (!custom.nodes.length && !custom.links.length && carry.nodes.length){ custom.nodes = carry.nodes; custom.links = carry.links; saveCustom(); }
+  const SEVI = (s) => SEV.indexOf(s);
+  const ips = new Map(), sites = new Map();
+  try {
+    for (const id of scans){
+      const r = await fetchReport(id);
+      Object.assign(intel, (r.summary.intel && r.summary.intel.ips) || {});
+      for (const d of r.summary.timeline || []){ const cur = summary.timeline.get(d.day) || [0,0,0,0]; (d.counts || []).forEach((n, i) => (cur[i] += n)); summary.timeline.set(d.day, cur); }
+      const pre = many ? id + '::' : '';
+      for (const f0 of r.findings){
+        const f = pre ? { ...f0, files: f0.files.map((x) => ({ ...x, file: pre + x.file })), samples: f0.samples.map((s) => ({ ...s, file: pre + s.file })) } : f0;
+        f.report = id;
+        let a = byIp.get(f.ip); if (!a) byIp.set(f.ip, a = []); a.push(f);
+        for (const x of f.files){ const k = siteOf(x.file); sites.set(k, (sites.get(k)||0) + x.count); }
+      }
+      for (const p of r.summary.ips || []){
+        let m = ips.get(p.ip);
+        if (!m){ ips.set(p.ip, m = { ip: p.ip, hits: 0, ok: 0, worst: p.worst, first: p.first, last: p.last, rules: new Set(), reports: [] }); }
+        m.hits += p.hits; m.ok += p.ok; if (SEVI(p.worst) < SEVI(m.worst)) m.worst = p.worst;
+        if (p.first && (!m.first || p.first < m.first)) m.first = p.first;
+        if (p.last && (!m.last || p.last > m.last)) m.last = p.last;
+        for (const x of p.rules || []) m.rules.add(x);
+        if (!m.reports.includes(id)) m.reports.push(id);
+      }
+    }
+  } catch (e) { $('msg').textContent = e.message + '.'; nodes = []; edges = []; draw(); return; }
+  summary.ips = [...ips.values()].map((m) => ({ ...m, rules: [...m.rules] }))
+    .sort((a, b) => SEVI(a.worst) - SEVI(b.worst) || b.reports.length - a.reports.length || b.rules.length - a.rules.length || b.hits - a.hits);
+  allSites = [...sites.entries()].sort((a,b)=>b[1]-a[1]).map(([name, hits]) => ({ name, hits }));
+  for (const s of [...offSites]) if (!sites.has(s)) offSites.delete(s);
+  renderFolders();
+  autoFit = true;
+  build();
+}
+function renderReports(){
+  const box = $('reportList'); box.textContent = '';
+  for (const r of allReports){
+    const cb = el('input',{type:'checkbox'}); cb.checked = scans.includes(r.id);
+    cb.addEventListener('change', () => { scans = cb.checked ? [...scans, r.id] : scans.filter((x) => x !== r.id); loadSelection(); });
+    box.append(el('label',null, cb, el('span',{text:r.id}), el('span',{class:'n',text: r.findings != null ? fmt(r.findings) + ' findings' : ''})));
+  }
+  if (!allReports.length) box.append(el('p',{class:'muted small',text:'No scans yet. Run a scan from the home page first.'}));
+}
+$('rAll').onclick = () => { scans = allReports.map((r) => r.id); loadSelection(); };
+$('rNone').onclick = () => { scans = []; loadSelection(); };
+
+/* ───── blank board, start screen and evidence import ───── */
+const IMPORT_TYPES = { ip:'ip', domain:'domain', email:'email', hash:'hash', cve:'cve', mitre:'mitre', attack:'technique', path:'url', date:'day' };
+const IMPORT_CAP = 40; // per type and file, strongest first, so one long report cannot flood the board
+const readB64 = (f) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => bad(new Error('could not read the file')); r.readAsDataURL(f); });
+let importMsg = '', importErr = '';
+async function importFiles(list){
+  const files = [...list]; if (!files.length) return;
+  importErr = ''; let added = 0;
+  for (const [i, file] of files.entries()){
+    importMsg = 'Reading ' + file.name + ' (' + (i + 1) + ' of ' + files.length + ')…'; showImportState();
+    try {
+      if (file.size > 60e6) throw new Error('larger than 60 MB');
+      const res = await fetch('/api/compare/side', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: file.name, data: await readB64(file) }) });
+      const side = await res.json().catch(() => ({ error: 'unreadable reply from the server' }));
+      if (!res.ok) throw new Error(side.error || 'the server could not read it');
+      const docKey = file.name;
+      const docId = 'document:' + docKey;
+      if (!custom.nodes.some((c) => c.type === 'document' && c.key === docKey)) custom.nodes.push({ type:'document', key:docKey, label:docKey, info: side.kind + ' file, ' + fmt(side.chars || 0) + ' characters of text', src: docKey });
+      for (const [k, t] of Object.entries(IMPORT_TYPES)){
+        const items = (side.indicators[k] || []).slice().sort((a, b) => b.n - a.n).slice(0, IMPORT_CAP);
+        for (const x of items){
+          const A = window.LC_ATTACK.ATTACK;
+          const label = t === 'mitre' && A[x.v] ? x.v + ' ' + A[x.v][0] : x.v;
+          if (!custom.nodes.some((c) => c.type === t && c.key === x.v)){ custom.nodes.push({ type:t, key:x.v, label, info:(x.snippets || [])[0] || '', src: docKey }); added++; }
+          if (!custom.links.some((l) => l.a === docId && l.b === t + ':' + x.v)) custom.links.push({ a: docId, b: t + ':' + x.v, label: x.n > 1 ? 'Mentions ×' + x.n : 'Mentions' });
+        }
+      }
+    } catch (e) { importErr += file.name + ': ' + e.message + '. '; }
+  }
+  importMsg = ''; saveCustom(); autoFit = true; build();
+  if (!importErr && added === 0) importErr = 'No IPs, domains, emails, hashes, CVEs, MITRE IDs, attack types, paths or dates were found in ' + (files.length > 1 ? 'those files.' : 'that file.');
+  showImportState();
+}
+function showImportState(){
+  const b = $('btnImport'); b.disabled = !!importMsg; b.lastChild.textContent = importMsg ? 'Importing…' : 'Import files';
+  const box = document.querySelector('#start .status');
+  if (box){ box.textContent = ''; if (importMsg) box.append(el('p',{class:'busy',text:importMsg})); if (importErr) box.append(el('p',{class:'err',role:'alert',text:importErr})); }
+  if ($('start').hidden && importErr){ $('msg').hidden = false; $('msg').textContent = importErr; const shown = importErr; setTimeout(() => { if (nodes.length && $('msg').textContent === shown) $('msg').hidden = true; }, 7000); }
+}
+function startIcon(paths){ const d = document.createElement('span'); d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>'; return d.firstChild; }
+function renderStart(){
+  const way = (ic, title, text, onclick) => el('button',{type:'button',class:'way',onclick}, startIcon(ic), el('span',null, el('b',{text:title}), el('span',{text:text})));
+  const card = el('div',{class:'card'},
+    el('h2',{text:'Start a link map'}),
+    el('p',{class:'lede',text:'No scan needed. Pull entities out of report files, start from a scan, or draw the case by hand. Everything you add is kept in this browser.'}),
+    way('<path d="M12 15V3M7 8l5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', 'Import evidence files', 'PDF, Word, Excel, PowerPoint, CSV or text. IPs, domains, emails, hashes, CVEs, MITRE IDs, attack types, paths and dates become linked entities. You can also drop files on the board.', () => $('importFile').click()),
+    way('<path d="M4 5h16M4 10h10M4 15h12M4 20h7"/>', 'Load a scan', allReports.length ? 'Map the attackers, techniques and targets an Analyzer scan found. Pick one:' : 'No scans yet. Run one in the Analyzer first.', () => { if (allReports.length){ scans = [allReports[0].id]; loadSelection(); } else location.href = '/'; }),
+    allReports.length ? el('ul',{class:'scans'}, ...allReports.slice(0, 6).map((r) => el('li',null, el('button',{type:'button',text:r.id,onclick:()=>{ scans = [r.id]; loadSelection(); }})))) : '',
+    way('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 10.9 7.4-3.8M8.3 13.1l7.4 3.8"/>', 'Blank board', 'Add people, accounts, emails, servers, domains and more by hand, then link them.', () => { $('start').hidden = true; select(null); const i = $('addName'); if (i){ i.scrollIntoView({ block:'center' }); i.focus(); } }),
+    el('div',{class:'status','aria-live':'polite'}));
+  $('start').replaceChildren(card); showImportState();
+}
+$('btnImport').onclick = () => $('importFile').click();
+$('importFile').onchange = () => { const fl = [...$('importFile').files]; $('importFile').value = ''; importFiles(fl); };
+$('wrap').addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+$('wrap').addEventListener('drop', (e) => { if (e.dataTransfer.files.length){ e.preventDefault(); importFiles(e.dataTransfer.files); } });
+
+/* ───── start ───── */
+(async function(){
+  readCss(); makePaper(); resize();
+  try { const st = await (await fetch('/api/state')).json(); allReports = st.reports || []; } catch { allReports = []; }
+  scans = scans.filter((s) => allReports.some((r) => r.id === s));
+  loadSelection();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en" data-theme="scene">
+<head>
+<script src="/app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footprint · Logs Checker</title>
+<style>
+:root{--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-size:14px;line-height:1.5}
+.pagehead{max-width:1240px;margin:0 auto;padding:26px 20px 0}
+.pagehead p{margin:0;max-width:72ch}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 72px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+section{padding:18px 20px 20px;min-width:0}
+h2{margin:0 0 12px}
+h3{margin:18px 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+label.f{display:grid;gap:4px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+label.f textarea,label.f input{width:100%;padding:7px 10px}
+textarea{min-height:58px;resize:vertical;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.tools{display:grid;gap:6px;margin:4px 0 12px}
+.tools label{display:grid;grid-template-columns:auto 1fr;gap:2px 9px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer}
+.tools label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.tools input{margin-top:3px}
+.tools b{font-size:13.5px}
+.tools span.d{grid-column:2;font-size:12px;color:var(--muted)}
+.tools .miss{color:var(--danger);font-size:12px}
+.consent{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--radius);margin-bottom:12px}
+.consent label{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.consent input[type=text]{margin-left:24px;width:calc(100% - 24px);padding:6px 9px}
+.err{color:var(--danger);margin:10px 0 0;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prog{display:grid;gap:8px;margin:12px 0 4px}
+.prog .t{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-size:12.5px}
+.prog .t .track{height:10px}
+.prog .t b{font-weight:600}
+.prog .t .st{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.prog .t .st.bad{color:var(--danger)}
+.past{list-style:none;margin:0;padding:0}
+.past li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.past li button.open{flex:1;min-width:0;justify-content:flex-start;border:0;padding:4px 0;background:none;text-align:left}
+.past li button.open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum{display:flex;gap:22px;flex-wrap:wrap;margin:2px 0 14px}
+.sum div{display:flex;flex-direction:column-reverse}
+.sum b{font-family:var(--display);font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.sum span{color:var(--muted);font-size:12.5px}
+.sum .high b{color:var(--critical)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters select,.filters input{padding:6px 9px}
+.filters input{flex:1;min-width:160px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.mk{width:1%;padding-right:2px}
+td .site{font-weight:600}
+td .url{font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+td .snip{font-size:12.5px;color:var(--muted);margin-top:3px;max-width:70ch}
+.risk{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.risk.high{color:var(--critical)}.risk.medium{color:var(--high)}.risk.low{color:var(--low)}
+td select{padding:4px 6px;min-height:30px;font-size:12.5px}
+td .acts{display:flex;gap:6px;flex-wrap:wrap}
+td .acts button,td .acts a.btn{min-height:30px;padding:4px 10px;font-size:12.5px}
+tr.done td{opacity:.55}
+.empty{color:var(--muted);padding:18px 4px}
+dialog{width:min(720px,calc(100% - 32px));border:1px solid var(--line-strong);border-radius:var(--radius);padding:0;background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog form{padding:18px 20px 20px;display:grid;gap:10px}
+dialog h2{margin:0}
+dialog label.f{margin:0}
+dialog textarea{min-height:240px;font-family:var(--ui);font-size:13.5px}
+dialog .contacts{display:flex;gap:6px;flex-wrap:wrap}
+dialog .contacts button{min-height:28px;padding:3px 9px;font-size:12.5px;font-family:var(--mono)}
+.tag.kind{margin-left:6px}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<script src="/shell.js"></script>
+<header class="pagehead">
+  <h1>Footprint</h1>
+  <p>Find where your usernames, email addresses, name and phone number show up online, then ask sites to remove what you do not want public. Searches run from this computer with free open-source tools.</p>
+</header>
+<main>
+  <section aria-labelledby="whoTitle">
+    <h2 id="whoTitle">Who to look for</h2>
+    <form id="form">
+      <label class="f">Usernames, one per line <textarea id="usernames" spellcheck="false" placeholder="aliabu&#10;ali.abu88"></textarea></label>
+      <label class="f">Email addresses <textarea id="emails" spellcheck="false" placeholder="you@example.com"></textarea></label>
+      <label class="f">Full names <textarea id="names" placeholder="Ali bin Abu"></textarea></label>
+      <label class="f">Phone numbers <textarea id="phones" spellcheck="false" placeholder="+60 12-345 6789"></textarea></label>
+      <h3>Tools</h3>
+      <div class="tools" id="tools"></div>
+      <div class="consent" role="group" aria-label="Permission">
+        <label><input type="radio" name="consent" value="self"> These details are mine.</label>
+        <label><input type="radio" name="consent" value="client"> I have this person's written permission to search for them.</label>
+        <input type="text" id="client" placeholder="Whose permission, e.g. client name and date" hidden>
+      </div>
+      <div class="row"><button type="submit" class="primary big" id="go">Start search</button><button type="button" id="stop" hidden>Stop</button></div>
+      <p class="err" id="err" role="alert" hidden></p>
+    </form>
+    <div class="prog" id="prog" aria-live="polite"></div>
+    <h3>Past searches</h3>
+    <ul class="past" id="past"></ul>
+  </section>
+
+  <section aria-labelledby="resTitle">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 id="resTitle" style="margin:0">Findings</h2>
+      <div class="row"><button type="button" id="toMap" disabled>Put on Link map</button><button type="button" id="csv" disabled>Export CSV</button></div>
+    </div>
+    <p class="muted small" id="resMeta">Run a search to see where you appear. Findings stay on this computer.</p>
+    <div class="sum" id="sum"></div>
+    <div class="filters" id="filters" hidden>
+      <select id="fRisk" aria-label="Risk"><option value="">All risks</option><option value="high">High risk</option><option value="medium">Medium</option><option value="low">Low</option></select>
+      <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="mention">Web pages mentioning you</option><option value="account">Accounts with your username</option><option value="registration">Sites your email is registered on</option></select>
+      <select id="fStatus" aria-label="Status"><option value="">Any status</option><option value="found">To review</option><option value="requested">Removal requested</option><option value="removed">Removed</option><option value="refused">Refused</option><option value="not-me">Not me</option><option value="keep">Keep</option></select>
+      <input type="search" id="fText" placeholder="Filter by site or text" aria-label="Filter">
+    </div>
+    <div id="board"></div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgTitle">Removal request</h2>
+    <p class="muted small" id="dlgSite"></p>
+    <label class="f">Send to <input type="text" id="dTo" placeholder="privacy@site.com" autocomplete="off"></label>
+    <div class="contacts" id="dContacts"><span class="muted small">Looking for the site's privacy contact…</span></div>
+    <div class="row">
+      <label class="f" style="flex:1">Law <select id="dLaw"></select></label>
+      <label class="f" style="flex:1">Your name <input type="text" id="dName" autocomplete="name"></label>
+    </div>
+    <label class="f">Subject <input type="text" id="dSubject"></label>
+    <label class="f">Message <textarea id="dBody"></textarea></label>
+    <p class="muted small">Opens in your own email app, so you review it and it is sent from your address. Many people-search sites use a removal form instead of email; open the site's privacy page if no address is found.</p>
+    <div class="row">
+      <button type="button" class="primary" id="dSend">Open in email app</button>
+      <button type="button" id="dCopy">Copy text</button>
+      <a class="btn" id="dPolicy" target="_blank" rel="noopener noreferrer" hidden>Privacy page</a>
+      <button value="close" class="quiet" style="margin-left:auto">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs||{})){ const v = attrs[k]; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); }
+  for (const kid of kids) if (kid != null && kid !== '') e.append(kid);
+  return e;
+}
+async function api(path, body){
+  const res = await fetch(path, body === undefined ? {} : { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: 'The server sent an unreadable reply' }));
+  if (!res.ok) throw new Error(data && data.error || 'Request failed');
+  return data;
+}
+const lines = (id) => $(id).value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+const KIND = { mention:'Web page', account:'Account', registration:'Email registered' };
+const STATUS = [['found','To review'],['requested','Removal requested'],['removed','Removed'],['refused','Refused'],['not-me','Not me'],['keep','Keep']];
+let S = { tools:{}, installed:{}, laws:{}, list:[] }, current = null, timer = null;
+
+/* ── form ── */
+try { const d = JSON.parse(localStorage.getItem('lc.footprint.form') || '{}'); for (const k of ['usernames','emails','names','phones']) if (d[k]) $(k).value = d[k]; } catch {}
+const saveForm = () => { try { localStorage.setItem('lc.footprint.form', JSON.stringify(Object.fromEntries(['usernames','emails','names','phones'].map((k) => [k, $(k).value])))); } catch {} };
+document.querySelectorAll('input[name=consent]').forEach((r) => r.addEventListener('change', () => { $('client').hidden = r.value !== 'client' || !r.checked; }));
+function renderTools(){
+  const box = $('tools'); box.textContent = '';
+  for (const [id, t] of Object.entries(S.tools)){
+    const ok = S.installed[id];
+    const cb = el('input',{type:'checkbox',value:id}); cb.checked = ok; cb.disabled = !ok;
+    box.append(el('label',null, cb, el('b',{text:t.name + ' '}, el('span',{class:'muted small',text:'· ' + t.for})), el('span',{class:'d',text:t.what}), ok ? '' : el('span',{class:'d miss',text: S.missingHint || 'Not installed. Run setup-osint.bat in the Logs Checker folder.'})));
+  }
+}
+function showErr(m){ $('err').hidden = !m; $('err').textContent = m || ''; }
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault(); showErr(''); saveForm();
+  const consent = (document.querySelector('input[name=consent]:checked') || {}).value;
+  if (consent === 'client' && !$('client').value.trim()) return showErr('Write whose permission you have.');
+  const tools = [...$('tools').querySelectorAll('input:checked')].map((i) => i.value);
+  if (!tools.length) return showErr('Tick at least one tool.');
+  try { current = await api('/api/footprint/start', { usernames: lines('usernames'), emails: lines('emails'), names: lines('names'), phones: lines('phones'), tools, consent, client: $('client').value }); render(); poll(); }
+  catch (err) { showErr(err.message + '.'); }
+});
+$('stop').onclick = async () => { try { await api('/api/footprint/cancel', {}); } catch {} };
+
+/* ── progress and history ── */
+function renderProgress(){
+  const box = $('prog'); box.textContent = '';
+  const running = current && current.status === 'running';
+  $('go').disabled = running; $('stop').hidden = !running;
+  if (!current) return;
+  for (const [id, t] of Object.entries(current.tools)){
+    const pct = t.status === 'done' || t.status === 'stopped' ? 100 : t.status === 'running' ? 100 : 0;
+    const fill = el('div',{class:'fill' + (t.status === 'running' ? ' busy' : '')}); fill.style.width = pct + '%';
+    const st = t.error ? el('span',{class:'st bad',title:t.error,text:'problem'}) : el('span',{class:'st',text: t.status === 'waiting' ? 'waiting' : t.status === 'running' ? 'searching' : fmt(t.found) + ' found'});
+    box.append(el('div',{class:'t'}, el('b',{text:(S.tools[id] || {name:id}).name}), el('div',{class:'track'}, fill), st));
+    if (t.error) box.append(el('div',{class:'muted small',text:(S.tools[id] || {name:id}).name + ': ' + t.error}));
+  }
+}
+function renderPast(){
+  const ul = $('past'); ul.textContent = '';
+  if (!S.list.length){ ul.append(el('li',{class:'muted small',text:'None yet.'})); return; }
+  for (const p of S.list){
+    ul.append(el('li',null, el('button',{type:'button',class:'open',onclick: async () => { current = await api('/api/footprint/load',{id:p.id}); render(); }},
+      el('span',{text:p.label + ' · ' + new Date(p.startedAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})})), el('span',{class:'muted small',text:fmt(p.findings)}),
+      el('button',{type:'button',class:'quiet',title:'Delete this search','aria-label':'Delete search ' + p.label,onclick: async () => { try { await api('/api/footprint/delete',{id:p.id}); if (current && current.id === p.id) current = null; await refresh(); render(); } catch (e) { showErr(e.message + '.'); } }}, 'Delete')));
+  }
+}
+
+/* ── findings board ── */
+['fRisk','fKind','fStatus','fText'].forEach((id) => $(id).addEventListener('input', renderBoard));
+function renderBoard(){
+  const box = $('board'); box.textContent = ''; const sum = $('sum'); sum.textContent = '';
+  const f = current ? current.findings : [];
+  $('filters').hidden = !f.length; $('toMap').disabled = $('csv').disabled = !f.length;
+  if (!current){ return; }
+  const ids = current.identities;
+  $('resMeta').textContent = 'Searched for ' + [...ids.usernames, ...ids.emails, ...ids.names, ...ids.phones].join(', ') + (current.status === 'running' ? ' · still searching' : '') + (current.consent && current.consent.client ? ' · with permission from ' + current.consent.client : '');
+  const count = (pred) => f.filter(pred).length;
+  for (const [cls, label, n] of [['high','High risk',count((x)=>x.risk==='high')],['','Web pages',count((x)=>x.kind==='mention')],['','Accounts',count((x)=>x.kind==='account')],['','Email registrations',count((x)=>x.kind==='registration')],['','Removal requested',count((x)=>x.status==='requested')]])
+    sum.append(el('div',{class:cls}, el('span',{text:label}), el('b',{text:fmt(n)})));
+  const q = $('fText').value.trim().toLowerCase();
+  const shown = f.filter((x) => (!$('fRisk').value || x.risk === $('fRisk').value) && (!$('fKind').value || x.kind === $('fKind').value) && (!$('fStatus').value || x.status === $('fStatus').value) && (!q || (x.site + ' ' + x.url + ' ' + x.snippet + ' ' + x.identifier).toLowerCase().includes(q)));
+  if (!shown.length){ box.append(el('p',{class:'empty',text: f.length ? 'Nothing matches these filters.' : current.status === 'running' ? 'Searching. Findings appear here as the tools report them.' : 'Nothing found for these details.'})); return; }
+  const tb = el('tbody'); let rank = 0;
+  for (const x of shown.slice(0, 500)){
+    const sel = el('select',{'aria-label':'Status for ' + x.site}, ...STATUS.map(([v,t]) => el('option',{value:v,text:t})));
+    sel.value = x.status;
+    sel.addEventListener('change', async () => { try { Object.assign(x, await api('/api/footprint/update',{id:current.id,fid:x.id,status:sel.value})); renderBoard(); } catch (e) { showErr(e.message + '.'); } });
+    const marker = x.risk === 'high' && x.status === 'found' && rank < 9 ? el('span',{class:'marker',title:'High risk, to review',text:String(++rank)}) : '';
+    tb.append(el('tr',{class: ['removed','not-me','keep'].includes(x.status) ? 'done' : null},
+      el('td',{class:'mk'}, marker),
+      el('td',null, el('div',null, el('span',{class:'site',text:x.site}), el('span',{class:'tag kind',text:KIND[x.kind] || x.kind})), x.url ? el('div',{class:'url',text:x.url}) : '', x.snippet ? el('div',{class:'snip',text:x.snippet}) : '', el('div',{class:'muted small',text:'Matched ' + x.identifier + ' · ' + x.tools.join(', ')})),
+      el('td',null, el('span',{class:'risk ' + x.risk,text:x.risk})),
+      el('td',null, sel, x.requestedAt ? el('div',{class:'muted small',text:'Asked ' + new Date(x.requestedAt).toLocaleDateString()}) : ''),
+      el('td',null, el('div',{class:'acts'}, x.url ? el('a',{class:'btn',href:x.url,target:'_blank',rel:'noopener noreferrer',text:'Open'}) : '', el('button',{type:'button',text: x.kind === 'mention' ? 'Ask to remove' : 'Removal help',onclick:()=>openDraft(x)})))));
+  }
+  box.append(el('table',null, el('thead',null, el('tr',null, el('th',{'aria-label':'Priority'}), el('th',{text:'Where'}), el('th',{text:'Risk'}), el('th',{text:'Status'}), el('th',{text:''}))), tb));
+  if (shown.length > 500) box.append(el('p',{class:'muted small',text:'Showing 500 of ' + fmt(shown.length) + '. Use the filters or Export CSV.'}));
+}
+
+/* ── removal request ── */
+let draftFor = null;
+async function openDraft(x){
+  draftFor = x;
+  $('dLaw').replaceChildren(...Object.entries(S.laws).map(([k,v]) => el('option',{value:k,text:v})));
+  $('dLaw').value = /\.my$/.test(x.host) ? 'pdpa' : /\.(eu|de|fr|nl|ie|es|it|pl|se|uk)$/.test(x.host) ? 'gdpr' : 'pdpa';
+  try { $('dName').value = localStorage.getItem('lc.footprint.name') || (current.identities.names[0] || ''); } catch { $('dName').value = current.identities.names[0] || ''; }
+  $('dlgSite').textContent = x.kind === 'mention' ? 'Ask ' + x.host + ' to take down the page that shows your details.' : x.kind === 'account' ? 'This looks like an account with your username on ' + x.site + '. If it is yours, the quickest way is to sign in and delete it from its settings. If someone else made it in your name, report it to the site with this request.' : 'Your email is registered on ' + x.site + '. If you no longer use it, sign in and delete the account, or send this request.';
+  $('dTo').value = ''; $('dPolicy').hidden = true;
+  $('dContacts').replaceChildren(el('span',{class:'muted small',text:'Looking for the site\'s privacy contact…'}));
+  await redraft();
+  $('dlg').showModal();
+  if (!x.url){ $('dContacts').replaceChildren(el('span',{class:'muted small',text:'No web address to look up. Type the site\'s privacy email.'})); return; }
+  try {
+    const c = await api('/api/footprint/contact', { url: x.url });
+    $('dContacts').textContent = '';
+    if (c.emails.length){ $('dTo').value = c.emails[0]; for (const m of c.emails) $('dContacts').append(el('button',{type:'button',text:m,onclick:()=>{ $('dTo').value = m; }})); }
+    else $('dContacts').append(el('span',{class:'muted small',text:'No email address found on ' + c.domain + '. Use its privacy page or contact form.'}));
+    if (c.privacyPage){ $('dPolicy').href = c.privacyPage; $('dPolicy').hidden = false; }
+  } catch (e) { $('dContacts').replaceChildren(el('span',{class:'muted small',text:'Could not look up a contact: ' + e.message + '.'})); }
+}
+async function redraft(){
+  const x = draftFor; if (!x) return;
+  try { localStorage.setItem('lc.footprint.name', $('dName').value); } catch {}
+  const d = await api('/api/footprint/draft', { law: $('dLaw').value, name: $('dName').value.trim(), email: current.identities.emails[0] || '', url: x.url, what: x.kind === 'mention' ? 'my ' + x.identifier : 'an account under ' + x.identifier, site: x.host || x.site });
+  $('dSubject').value = d.subject; $('dBody').value = d.body;
+}
+$('dLaw').addEventListener('change', redraft); $('dName').addEventListener('change', redraft);
+$('dSend').onclick = async () => {
+  const to = $('dTo').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { $('dTo').focus(); return; }
+  location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent($('dSubject').value) + '&body=' + encodeURIComponent($('dBody').value);
+  try { Object.assign(draftFor, await api('/api/footprint/update',{id:current.id,fid:draftFor.id,status:'requested',note:'Sent to ' + to})); renderBoard(); } catch {}
+};
+$('dCopy').onclick = async () => { try { await navigator.clipboard.writeText('Subject: ' + $('dSubject').value + '\n\n' + $('dBody').value); $('dCopy').textContent = 'Copied'; setTimeout(() => { $('dCopy').textContent = 'Copy text'; }, 1500); } catch {} };
+
+/* ── link map and export ── */
+$('toMap').onclick = () => {
+  const key = 'lc.custom.board'; let c = { nodes:[], links:[], removed:[] };
+  try { Object.assign(c, JSON.parse(localStorage.getItem(key) || '{}')); } catch {}
+  const addN = (type, k, label, info) => { if (!c.nodes.some((n) => n.type === type && n.key === k)) c.nodes.push({ type, key:k, label, info: info || '', src:'Footprint' }); return type + ':' + k; };
+  const addL = (a, b, label) => { if (!c.links.some((l) => l.a === a && l.b === b)) c.links.push({ a, b, label }); };
+  const ids = current.identities;
+  const person = addN('person', ids.names[0] || ids.usernames[0] || ids.emails[0], ids.names[0] || ids.usernames[0] || ids.emails[0], 'Footprint search');
+  const idNode = {};
+  for (const u of ids.usernames){ idNode[u.toLowerCase()] = addN('user', u, u); addL(person, idNode[u.toLowerCase()], 'Uses'); }
+  for (const e of ids.emails){ idNode[e] = addN('email', e, e); addL(person, idNode[e], 'Owns'); }
+  for (const x of current.findings.filter((y) => !['not-me'].includes(y.status)).slice(0, 120)){
+    const site = addN(x.kind === 'mention' ? 'url' : 'site', x.url || x.site, x.kind === 'mention' ? (x.host + ' page') : x.site, x.snippet);
+    const from = idNode[String(x.identifier).toLowerCase()] || person;
+    addL(from, site, x.kind === 'account' ? 'Account' : x.kind === 'registration' ? 'Registered' : 'Mentioned on');
+  }
+  try { localStorage.setItem(key, JSON.stringify(c)); } catch {}
+  location.href = '/graph.html';
+};
+$('csv').onclick = () => {
+  const cell = (v) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = [['risk','kind','site','url','matched','tools','status','snippet']].concat(current.findings.map((x) => [x.risk, x.kind, x.site, x.url, x.identifier, x.tools.join('; '), x.status, x.snippet]));
+  const a = el('a',{href:URL.createObjectURL(new Blob(['﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n')],{type:'text/csv'})),download:'footprint-' + current.id + '.csv'});
+  document.body.append(a); a.click(); a.remove();
+};
+
+/* ── loop ── */
+function render(){ renderProgress(); renderPast(); renderBoard(); }
+async function refresh(){
+  const s = await api('/api/footprint/state');
+  S = { tools:s.tools, installed:s.installed, laws:s.laws, list:s.list, missingHint:s.missingHint };
+  if (s.job && (!current || current.id === s.job.id)) current = s.job;
+  return s;
+}
+function poll(){ clearInterval(timer); timer = setInterval(async () => { try { await refresh(); render(); if (!current || current.status !== 'running'){ clearInterval(timer); timer = null; } } catch {} }, 1500); }
+refresh().then(async () => {
+  // Nothing running: show the most recent saved search instead of an empty board.
+  if (!current && S.list.length) { const last = [...S.list].sort((a, b) => String(b.id).localeCompare(String(a.id)))[0]; try { current = await api('/api/footprint/load',{id:last.id}); } catch {} }
+  renderTools(); render(); if (current && current.status === 'running') poll(); }).catch((e) => showErr(e.message + '.'));
+</script>
+</body>
+</html>

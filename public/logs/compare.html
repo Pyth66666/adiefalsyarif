@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" data-theme="scene">
+<head>
+<script src="/app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare · Logs Checker</title>
+<script src="/attack.js"></script>
+<style>
+:root{
+  --bg:#f3f4f6;--panel:#fff;--sunk:#eceef1;--text:#191c20;--muted:#59626e;--line:#d9dde3;
+  --accent:#1c56b0;--accent-ink:#fff;--accent-soft:#e3ecfa;
+  --both:#17713f;--orig:#b4500a;--mine:#1c56b0;
+  --critical:#b3261e;--high:#b4500a;--medium:#7d6300;--low:#46607a;--danger:#b3261e;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121417;--panel:#1a1d22;--sunk:#101215;--text:#e7eaee;--muted:#9ba5b2;--line:#2b3038;
+  --accent:#78aeff;--accent-ink:#0b1626;--accent-soft:#1b2a41;
+  --both:#5bd690;--orig:#ffa860;--mine:#78aeff;
+  --critical:#ff8078;--high:#ffa860;--medium:#e2c04e;--low:#93b3d1;--danger:#ff8078;
+}}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line) transparent}
+::selection{background:var(--accent);color:var(--accent-ink)}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;caret-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+a{color:var(--accent);text-underline-offset:2px}
+.pagehead{max-width:1240px;margin:0 auto;padding:26px 20px 0}
+.pagehead h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em;font-weight:650}
+.pagehead p{margin:0;color:var(--muted);max-width:68ch}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 72px;display:grid;gap:18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px 20px;min-width:0}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:13px;margin:0 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+button,input,select{font:inherit;color:inherit}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.big{padding:10px 18px;font-size:15px}
+input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-width:0}
+input::placeholder{color:var(--muted)}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.sides>.side+.side{border-left:1px solid var(--line);padding-left:22px;margin-left:22px}
+@media (max-width:820px){.sides>.side+.side{border-left:0;padding-left:0;margin-left:0;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}}
+@media (max-width:820px){.sides{grid-template-columns:1fr}}
+.side{min-width:0}
+.choice{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
+.choice input{accent-color:var(--accent)}
+.drop{border:1.5px dashed var(--line);border-radius:9px;padding:18px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop svg.up{width:26px;height:26px;display:block;margin:0 auto 6px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+.drop b{color:var(--text)}
+.err{color:var(--danger);margin:10px 0 0}
+.srcs{list-style:none;margin:0 0 10px;padding:0}
+.srcs:empty{display:none}
+.srcs li{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 10px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px}
+.srcs li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcs li .k{font-size:12px;color:var(--muted);white-space:nowrap}
+.srcs li button{padding:2px 9px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:9px;padding:10px 12px;text-align:left;background:var(--panel);cursor:pointer;display:block;width:100%}
+.card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.card b{display:block;font-size:13px;margin-bottom:4px}
+.card .nums{display:flex;gap:10px;font-variant-numeric:tabular-nums;font-size:12.5px;flex-wrap:wrap}
+.both{color:var(--both)}.orig{color:var(--orig)}.mine{color:var(--mine)}
+.pct{font-family:var(--display);font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.agreeBox{width:min(520px,100%)}
+.agreeBox .ruler{margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+.col{border:1px solid var(--line);border-radius:9px;min-width:0;display:flex;flex-direction:column}
+.col .head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.col .head b{font-size:13.5px}
+.col ul{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+.col li{padding:8px 12px;border-bottom:1px solid var(--line)}
+.col li:last-child{border-bottom:0}
+.col .v{font-family:var(--mono);font-size:12.5px;word-break:break-all;font-weight:600}
+.col .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.col .snip{font-size:12px;color:var(--muted);margin-top:4px;padding:5px 7px;background:var(--sunk);border-radius:5px;word-break:break-word}
+.col .empty{color:var(--muted);padding:12px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:11.5px;margin-right:4px;white-space:nowrap}
+.tag.found{color:var(--danger);border-color:var(--danger)}
+.tag.notfound{color:var(--muted)}
+.sev{font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em}
+.sev.critical{color:var(--critical)}.sev.high{color:var(--high)}.sev.medium{color:var(--medium)}.sev.low{color:var(--low)}
+.track{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.fill{height:100%;width:0;background:var(--accent);transition:width .4s cubic-bezier(.16,1,.3,1)}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<script src="/shell.js"></script>
+<header class="pagehead">
+  <h1>Compare</h1>
+  <p>Put an original report next to a scan from this tool and see what both found, what only one found, and why.</p>
+</header>
+<main>
+  <section aria-labelledby="pickTitle">
+    <h2 id="pickTitle">What to compare</h2>
+    <div class="sides">
+      <div class="side">
+        <h3>Your original report</h3>
+        <p class="muted small" style="margin:0 0 10px">Add one or more files, scans, or both. They are combined into one original.</p>
+        <ul class="srcs" id="origList"></ul>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add original report files">
+          <svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <b>Drop files here, or click to choose</b>
+          <div class="small">You can pick several at once. PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), CSV, JSON, HTML or text. Up to 60 MB each.</div>
+        </div>
+        <input type="file" id="file" hidden multiple accept=".pdf,.docx,.xlsx,.pptx,.csv,.json,.html,.htm,.txt,.log,.md,.xml,.tsv">
+        <div class="row" style="margin-top:10px">
+          <select id="origScan" aria-label="Scan to add as part of the original" style="flex:1;min-width:0"></select>
+          <button type="button" id="addScan">Add scan</button>
+        </div>
+      </div>
+      <div class="side">
+        <h3>This tool's report</h3>
+        <select id="mineScan" aria-label="This tool's report to compare against"></select>
+        <p class="muted small" style="margin-top:10px">Both are reduced to the same indicators: IP addresses, domains, URL paths, emails, file hashes, CVE and MITRE ATT&amp;CK IDs, attack types and dates. Layout and wording are ignored.</p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary big" id="go">Compare</button>
+      <span class="muted small" id="goMsg"></span>
+    </div>
+    <p class="err" id="err" role="alert" hidden></p>
+  </section>
+
+  <section id="results" hidden aria-labelledby="resTitle">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="resTitle" style="margin:0">Results</h2>
+      <div class="row"><button type="button" id="grepBtn">Search the logs for items only in the original</button><button type="button" id="csvBtn">Export CSV</button></div>
+    </div>
+    <p class="muted small" id="resMeta" style="margin-top:6px"></p>
+    <div id="grepBox" hidden>
+      <div class="track"><div class="fill" id="grepFill"></div></div>
+      <div class="row small"><span id="grepMsg"></span><button type="button" id="grepCancel">Cancel search</button></div>
+    </div>
+    <div class="row" style="align-items:flex-end;margin:6px 0 12px">
+      <div class="agreeBox"><div class="pct" id="agree"></div><div class="muted small">of the original's indicators are also in this tool's report</div>
+        <div class="ruler" aria-hidden="true"><div class="fill" id="agreeFill"></div></div><div class="rulerScale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="row" style="margin-top:14px"><input type="search" id="filter" placeholder="Filter this list" aria-label="Filter the lists"><span class="muted small" id="typeNote"></span></div>
+    <div class="cols">
+      <div class="col"><div class="head"><b class="both">In both</b><span class="muted small" id="nBoth"></span></div><ul id="lBoth"></ul></div>
+      <div class="col"><div class="head"><b class="orig">Only in your original</b><span class="muted small" id="nOrig"></span></div><ul id="lOrig"></ul></div>
+      <div class="col"><div class="head"><b class="mine">Only in this tool's report</b><span class="muted small" id="nMine"></span></div><ul id="lMine"></ul></div>
+    </div>
+  </section>
+</main>
+<script>
+const { TECH } = window.LC_ATTACK;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs||{})){ const v = attrs[k]; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); }
+  for (const kid of kids) if (kid != null && kid !== '') e.append(kid);
+  return e;
+}
+async function api(path, body){
+  const res = await fetch(path, body === undefined ? {} : { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: 'The server sent an unreadable reply' }));
+  if (!res.ok) throw new Error(data && data.error || 'Request failed');
+  return data;
+}
+const TYPE_NAMES = { attack:'Attack types', mitre:'MITRE ATT&CK', ip:'IP addresses', domain:'Domains', path:'URL paths', email:'Emails', hash:'File hashes', cve:'CVE IDs', date:'Dates' };
+const ORDER = ['attack','mitre','ip','domain','path','email','hash','cve','date'];
+const SEARCHABLE = new Set(['ip','domain','path','email','hash']);
+const SEV = ['critical','high','medium','low'];
+
+/* ───── inputs ───── */
+const params = new URLSearchParams(location.search);
+let originals = [], result = null, current = 'attack', grepResults = new Map(); // originals: {kind:'file', file} | {kind:'scan', id}
+async function loadScans(){
+  const s = await api('/api/state');
+  const opts = s.reports.map((r) => el('option',{value:r.id,text:r.id + (r.findings != null ? '  (' + fmt(r.findings) + ' findings)' : '')}));
+  $('mineScan').replaceChildren(...opts.map((o) => o.cloneNode(true)));
+  $('origScan').replaceChildren(...opts);
+  if (params.get('mine') && s.reports.some((r) => r.id === params.get('mine'))) $('mineScan').value = params.get('mine');
+  if (!s.reports.length){ $('go').disabled = true; $('goMsg').textContent = 'Run a scan first: there is no report of this tool to compare with.'; }
+}
+const sizeText = (b) => b > 1e6 ? (b/1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b/1e3)) + ' KB';
+const srcName = (o) => o.kind === 'file' ? o.file.name : o.id;
+function renderOriginals(){
+  const ul = $('origList'); ul.textContent = '';
+  originals.forEach((o, i) => ul.append(el('li', null,
+    el('span',{class:'nm',title:srcName(o),text:srcName(o)}),
+    el('span',{class:'k',text: o.kind === 'file' ? sizeText(o.file.size) : 'scan'}),
+    el('button',{type:'button','aria-label':'Remove ' + srcName(o),text:'Remove',onclick:()=>{ originals.splice(i, 1); renderOriginals(); }}))));
+}
+function addFiles(list){
+  for (const f of list){
+    if (originals.some((o) => o.kind === 'file' && o.file.name === f.name && o.file.size === f.size)) continue;
+    originals.push({ kind: 'file', file: f });
+  }
+  renderOriginals(); showErr('');
+}
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('file').click(); } };
+$('drop').ondragover = (e) => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = (e) => { e.preventDefault(); $('drop').classList.remove('over'); addFiles(e.dataTransfer.files); };
+$('file').onchange = () => { addFiles($('file').files); $('file').value = ''; };
+$('addScan').onclick = () => { const id = $('origScan').value; if (id && !originals.some((o) => o.kind === 'scan' && o.id === id)){ originals.push({ kind: 'scan', id }); renderOriginals(); showErr(''); } };
+const readB64 = (f) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => bad(new Error('Could not read the file')); r.readAsDataURL(f); });
+function showErr(m){ $('err').hidden = !m; $('err').textContent = m; }
+
+// Several originals become one: counts add up, and each indicator remembers which sources mention it.
+function mergeSides(parts){
+  const indicators = {};
+  for (const t of ORDER){
+    const map = new Map();
+    for (const p of parts) for (const x of p.indicators[t] || []){
+      let e = map.get(x.v);
+      if (!e) map.set(x.v, e = { v: x.v, n: 0, snippets: [], sources: [] });
+      e.n += x.n || 1;
+      for (const s of x.snippets || []) if (e.snippets.length < 3) e.snippets.push(parts.length > 1 ? '[' + p.name + '] ' + s : s);
+      if (!e.sources.includes(p.name)) e.sources.push(p.name);
+    }
+    indicators[t] = [...map.values()];
+  }
+  return { name: parts.map((p) => p.name).join(', '), parts, indicators };
+}
+
+$('go').onclick = async () => {
+  showErr(''); const mine = $('mineScan').value;
+  if (!originals.length) return showErr('Add at least one original report file or scan first.');
+  if (originals.some((o) => o.kind === 'scan' && o.id === mine)) return showErr('"' + mine + '" is both an original and this tool\'s report. Remove it from the originals or pick another report on the right.');
+  const big = originals.find((o) => o.kind === 'file' && o.file.size > 60e6);
+  if (big) return showErr(big.file.name + ' is larger than 60 MB.');
+  $('go').disabled = true;
+  try {
+    const parts = [];
+    for (const [i, o] of originals.entries()){ // one at a time, so large files do not all sit in memory together
+      $('goMsg').textContent = 'Reading ' + srcName(o) + ' (' + (i + 1) + ' of ' + originals.length + ')…';
+      try { parts.push(await api('/api/compare/side', o.kind === 'file' ? { name: o.file.name, data: await readB64(o.file) } : { report: o.id })); }
+      catch (e) { throw new Error(srcName(o) + ': ' + e.message); }
+    }
+    $('goMsg').textContent = 'Loading ' + mine + '…';
+    const m = await api('/api/compare/side', { report: mine });
+    grepResults = new Map();
+    result = diff(mergeSides(parts), m); render();
+  } catch (e) { showErr(e.message + '.'); }
+  $('go').disabled = false; $('goMsg').textContent = '';
+};
+
+/* ───── comparison ───── */
+function diff(o, m){
+  const out = { o, m, types: {} };
+  for (const t of ORDER){
+    const A = new Map(o.indicators[t].map((x) => [x.v, x])), B = new Map(m.indicators[t].map((x) => [x.v, x]));
+    const both = [], orig = [], mine = [];
+    const byBase = new Map();
+    if (t === 'path') for (const x of B.values()){ const b = x.v.slice(x.v.lastIndexOf('/')); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(x); }
+    const matched = new Set();
+    for (const [v, a] of A){
+      if (B.has(v)){ both.push({ v, a, b: B.get(v) }); matched.add(v); continue; }
+      if (t === 'path' && v.length >= 5){
+        const cand = (byBase.get(v.slice(v.lastIndexOf('/'))) || []).find((x) => x.v.endsWith(v));
+        if (cand){ both.push({ v, a, b: cand, partial: cand.v }); matched.add(cand.v); continue; }
+      }
+      orig.push({ v, a });
+    }
+    for (const [v, b] of B) if (!matched.has(v)) mine.push({ v, b });
+    const score = (x) => x.b ? (x.b.worst ? (4 - SEV.indexOf(x.b.worst)) * 1e9 : 0) + (x.b.ok || 0) * 1e3 + (x.b.hits || x.b.n || 0) : 0;
+    mine.sort((x, y) => score(y) - score(x)); both.sort((x, y) => (y.a.n - x.a.n) || (score(y) - score(x))); orig.sort((x, y) => y.a.n - x.a.n);
+    if (t === 'date'){ for (const l of [both, orig, mine]) l.sort((x, y) => (x.v < y.v ? -1 : 1)); }
+    out.types[t] = { both, orig, mine, aSize: A.size };
+  }
+  return out;
+}
+
+/* ───── rendering ───── */
+function mineDetail(t, b){
+  if (!b) return null;
+  if (t === 'ip' && b.role === 'attacker') return el('span',null, el('span',{class:'sev ' + b.worst, text:b.worst}), ' · ' + fmt(b.hits) + ' lines · ' + fmt(b.ok) + ' answered 2xx · ' + (b.first || '?') + ' to ' + (b.last || '?') + ' · ' + b.rules.map((r) => TECH[r] || r).join(', '));
+  if (t === 'ip') return 'Named inside an attack payload';
+  if (t === 'attack') return fmt(b.hits) + ' lines from ' + fmt(b.ips) + ' IPs · rules: ' + b.rules.map((r) => TECH[r] || r).join(', ');
+  if (t === 'mitre') return (b.name || '') + ' · ' + fmt(b.hits) + ' lines';
+  if (t === 'date' && b.counts) return SEV.map((s, i) => b.counts[i] ? fmt(b.counts[i]) + ' ' + s : '').filter(Boolean).join(' · ') + ' that day';
+  if (t === 'domain') return b.role === 'in payload' ? 'Named in an attack payload' + (b.rule ? ' (' + (TECH[b.rule] || b.rule) + ')' : '') : 'Seen ' + fmt(b.n) + ' times';
+  if (t === 'hash') return 'Seen ' + fmt(b.hits || b.n) + ' times';
+  return 'Seen in ' + fmt(b.n) + (b.n === 1 ? ' line' : ' lines');
+}
+function origDetail(a){
+  if (!a) return null;
+  const many = result && result.o.parts.length > 1;
+  return 'Mentioned ' + fmt(a.n) + (a.n === 1 ? ' time' : ' times') + (many && a.sources ? ' in ' + a.sources.join(', ') : '');
+}
+function grepTag(t, v){
+  const g = grepResults.get(t + '|' + v); if (!g) return null;
+  if (g.count > 0) return el('div',{class:'d'}, el('span',{class:'tag found',text:'In the logs ' + fmt(g.count) + '×'}), g.sample ? g.sample.file + ' line ' + fmt(g.sample.line) : '');
+  return el('div',{class:'d'}, el('span',{class:'tag notfound',text:'Not in the logs'}), 'the original must have used other data');
+}
+function item(t, x, which){
+  const li = el('li', null, el('div',{class:'v',text:x.v}));
+  if (x.partial) li.append(el('div',{class:'d',text:'Matched as part of ' + x.partial}));
+  if (which !== 'mine' && x.a){ li.append(el('div',{class:'d',text:origDetail(x.a)})); if (x.a.snippets && x.a.snippets[0]) li.append(el('div',{class:'snip',text:x.a.snippets[0]})); }
+  if (which !== 'orig' && x.b){ const d = mineDetail(t, x.b); if (d) li.append(el('div',{class:'d'}, which === 'both' ? 'This tool: ' : '', d)); }
+  if (which === 'orig' && SEARCHABLE.has(t)){ const g = grepTag(t, x.v); if (g) li.append(g); }
+  return li;
+}
+function fill(ul, list, t, which, q){
+  ul.textContent = '';
+  const shown = q ? list.filter((x) => x.v.toLowerCase().includes(q) || (x.a && x.a.snippets && x.a.snippets.some((s) => s.toLowerCase().includes(q)))) : list;
+  for (const x of shown.slice(0, 200)) ul.append(item(t, x, which));
+  if (!shown.length) ul.append(el('li',{class:'empty',text: q ? 'Nothing matches the filter.' : 'Nothing here.'}));
+  else if (shown.length > 200) ul.append(el('li',{class:'empty',text:'Showing 200 of ' + fmt(shown.length) + '. Use the filter, or Export CSV for all of them.'}));
+}
+function render(){
+  $('results').hidden = false;
+  const { o, m, types } = result;
+  $('resMeta').textContent = 'Original' + (o.parts.length > 1 ? ' (' + o.parts.length + ' sources combined)' : '') + ': ' + o.parts.map((p) => p.name + ' (' + p.kind + (p.chars ? ', ' + fmt(p.chars) + ' characters' : '') + ')').join('; ') + '  ·  This tool: ' + m.name + '.  Dates in the original are read day first (13-07-2026 = 13 July).';
+  let aTot = 0, bothTot = 0;
+  for (const t of ORDER){ aTot += types[t].aSize; bothTot += types[t].both.length; }
+  $('agree').textContent = aTot ? Math.round(bothTot / aTot * 100) + '%' : '—';
+  $('agreeFill').style.width = aTot ? Math.round(bothTot / aTot * 100) + '%' : '0';
+  const cards = $('cards'); cards.textContent = '';
+  for (const t of ORDER){
+    const d = types[t]; if (!d.both.length && !d.orig.length && !d.mine.length) continue;
+    cards.append(el('button',{type:'button',class:'card','aria-pressed':String(t === current),onclick:()=>{ current = t; render(); }}, el('b',{text:TYPE_NAMES[t]}),
+      el('div',{class:'nums'}, el('span',{class:'both',text:fmt(d.both.length) + ' both'}), el('span',{class:'orig',text:fmt(d.orig.length) + ' original'}), el('span',{class:'mine',text:fmt(d.mine.length) + ' this tool'}))));
+  }
+  if (!cards.children.length) cards.append(el('p',{class:'muted',text:'Neither side contains any indicators this checker understands.'}));
+  const d = types[current]; const q = $('filter').value.trim().toLowerCase();
+  $('nBoth').textContent = fmt(d.both.length); $('nOrig').textContent = fmt(d.orig.length); $('nMine').textContent = fmt(d.mine.length);
+  fill($('lBoth'), d.both, current, 'both', q); fill($('lOrig'), d.orig, current, 'orig', q); fill($('lMine'), d.mine, current, 'mine', q);
+  $('typeNote').textContent = current === 'date' ? 'A date "in both" means this tool found matching activity that day.' : current === 'path' ? 'Paths are compared without the query string, case-insensitive.' : '';
+  const searchable = ORDER.filter((t) => SEARCHABLE.has(t)).reduce((a, t) => a + types[t].orig.length, 0);
+  $('grepBtn').disabled = !searchable; $('grepBtn').title = searchable ? '' : 'Nothing that only the original has can be searched for';
+}
+$('filter').addEventListener('input', () => result && render());
+
+/* ───── log search ───── */
+let gtimer = null;
+$('grepBtn').onclick = async () => {
+  const items = []; for (const t of ORDER) if (SEARCHABLE.has(t)) for (const x of result.types[t].orig) items.push({ type: t, value: x.v });
+  try { await api('/api/grep', { id: result.m.name, items }); $('grepBox').hidden = false; $('grepCancel').hidden = false; $('grepBtn').disabled = true; pollGrep(); }
+  catch (e) { showErr(e.message + '.'); }
+};
+$('grepCancel').onclick = async () => { try { await api('/api/grep/cancel', {}); } catch {} };
+function pollGrep(){
+  clearInterval(gtimer);
+  gtimer = setInterval(async () => {
+    let j; try { j = await api('/api/grep/state'); } catch { return; }
+    if (!j) return;
+    const pct = j.totalBytes ? Math.min(100, j.bytes / j.totalBytes * 100) : 0;
+    $('grepFill').style.width = (j.status === 'done' ? 100 : pct) + '%';
+    if (j.status === 'running'){ $('grepMsg').textContent = 'Searching ' + fmt(j.count) + ' items in ' + j.inputs.join(', ') + ': ' + fmt(j.files) + ' of ' + fmt(j.totalFiles) + ' files, ' + pct.toFixed(0) + '%'; return; }
+    clearInterval(gtimer); $('grepCancel').hidden = true; $('grepBtn').disabled = false;
+    if (j.status === 'done'){
+      for (const r of j.results) grepResults.set(r.type + '|' + r.value.toLowerCase(), r);
+      const found = j.results.filter((r) => r.count > 0).length;
+      $('grepMsg').textContent = 'Search finished: ' + fmt(found) + ' of ' + fmt(j.results.length) + ' items are in the logs (so this tool\'s rules missed them), ' + fmt(j.results.length - found) + ' are not.';
+      render();
+    } else $('grepMsg').textContent = j.status === 'cancelled' ? 'Search cancelled.' : 'The search failed: ' + j.error;
+  }, 1000);
+}
+
+/* ───── export ───── */
+$('csvBtn').onclick = () => {
+  const cell = (v) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = [['type','indicator','where','original_mentions','original_sources','original_context','this_tool_detail','in_logs']];
+  const txt = (n) => n == null ? '' : typeof n === 'string' ? n : n.textContent;
+  for (const t of ORDER){ const d = result.types[t];
+    for (const [which, list] of [['both', d.both], ['original only', d.orig], ['this tool only', d.mine]]) for (const x of list){
+      const g = grepResults.get(t + '|' + x.v);
+      rows.push([TYPE_NAMES[t], x.v + (x.partial ? ' (matched ' + x.partial + ')' : ''), which, x.a ? x.a.n : '', x.a && x.a.sources ? x.a.sources.join('; ') : '', x.a && x.a.snippets ? x.a.snippets[0] : '', x.b ? txt(mineDetail(t, x.b)) : '', g ? (g.count ? g.count + ' times' : 'not found') : '']);
+    } }
+  const blob = new Blob(['﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' });
+  const a = el('a',{href:URL.createObjectURL(blob),download:'comparison-' + result.m.name + '.csv'}); document.body.append(a); a.click(); a.remove();
+};
+
+loadScans().catch((e) => showErr(e.message));
+api('/api/grep/state').then((j) => { if (j && j.status === 'running'){ $('grepBox').hidden = false; pollGrep(); } }).catch(() => {});
+</script>
+</body>
+</html>
