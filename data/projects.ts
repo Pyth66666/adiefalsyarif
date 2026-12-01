@@ -25,7 +25,7 @@ export const projects: Project[] = [
       "AbuseIPDB / VirusTotal",
       "Optional AI review"
     ],
-    "image": "",
+    "image": "/live/logs.webp",
     "gallery": [],
     "github": "",
     "demo": "https://logs.adiefalsyarif.my",
@@ -47,7 +47,7 @@ export const projects: Project[] = [
       "3D models",
       "Localization"
     ],
-    "image": "",
+    "image": "/live/anatomy.webp",
     "gallery": [],
     "github": "https://github.com/Pyth66666/Anatomy",
     "demo": "https://anatomy.adiefalsyarif.my",
@@ -69,7 +69,7 @@ export const projects: Project[] = [
       "PDF tools",
       "Offline-first"
     ],
-    "image": "",
+    "image": "/live/tools.webp",
     "gallery": [],
     "github": "",
     "demo": "https://tools.adiefalsyarif.my",
@@ -91,7 +91,7 @@ export const projects: Project[] = [
       "Python",
       "Node.js"
     ],
-    "image": "",
+    "image": "/live/kl3d.webp",
     "gallery": [],
     "github": "https://github.com/Pyth66666/malaysia-kuala-lumpur",
     "demo": "https://pyth66666.github.io/malaysia-kuala-lumpur/",
@@ -112,7 +112,7 @@ export const projects: Project[] = [
       "ASCII renderer",
       "JavaScript"
     ],
-    "image": "",
+    "image": "/live/hikayat.webp",
     "gallery": [],
     "github": "https://github.com/Pyth66666/hikayat-melaka",
     "demo": "https://pyth66666.github.io/hikayat-melaka/",
@@ -135,7 +135,7 @@ export const projects: Project[] = [
       "GitHub App",
       "Vercel"
     ],
-    "image": "",
+    "image": "/live/apexelerate.webp",
     "gallery": [],
     "github": "https://github.com/Pyth66666/next",
     "demo": "https://apexelerate.vercel.app",
