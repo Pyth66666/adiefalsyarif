@@ -48,12 +48,16 @@ export function ProjectExplorer() {
         {images.length > 1 && <div className="preview-scrubber" aria-label="Project preview images">{images.map((_, i) =>
           <button key={i} aria-label={`View screenshot ${i + 1}`} aria-pressed={frame === i} onClick={() => setFrame(i)} />)}</div>}
         <div className="project-preview-caption"><p>{active.tagline}</p><button onClick={() => open(active.id)}>EXPLORE PROJECT ↗</button>
+          {isLive(active) && <a className="live-link" href={active.demo} target="_blank" rel="noreferrer">OPEN LIVE SITE · FREE TO USE ↗</a>}
           {images.length > 1 && <p className="mt-3 !text-xs">Move across the image or choose a frame above.</p>}</div>
       </div>
     </div> : <p className="text-paper/60">Projects will appear here as they are published.</p>}
     {opened && <ProjectModalView project={opened} origin={origin} initialFrame={openFrame} onClose={() => setOpenId(null)} />}
   </section></LayoutGroup>;
 }
+/** A project with a public web address anyone can open right now. */
+const isLive = (p: Project) => /^https?:\/\//.test(p.demo);
+
 export function ProjectRow({ project, expanded, onHover, onOpen }: {
   project: Project; expanded: boolean; onHover: (v: boolean) => void; onOpen: () => void;
 }) {
@@ -61,7 +65,7 @@ export function ProjectRow({ project, expanded, onHover, onOpen }: {
     className="project-row" data-active={expanded} data-cursor="view" aria-haspopup="dialog">
     <span className="project-row-number">{project.index}</span>
     <span className="project-row-copy"><span className="project-row-title">{project.title}</span>
-      <span className="project-row-meta">{project.category} · {project.year}</span>
+      <span className="project-row-meta">{isLive(project) && <span className="live-tag"><i aria-hidden="true" />LIVE</span>}{project.category} · {project.year}</span>
       {expanded && <span className="project-row-desc">{project.tagline}</span>}</span><span aria-hidden="true">↗</span>
   </button>;
 }

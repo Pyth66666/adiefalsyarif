@@ -196,6 +196,11 @@ html.lenis body {
 .project-preview-caption { padding: 20px; border-top: 1px solid #ffffff16; }
 .project-preview-caption p { font-size: .9rem; line-height: 1.6; color: #aeb7b0; }
 .project-preview-caption button { margin-top: 20px; font-size: .8rem; color: #3ddc84; }
+.project-preview-caption .live-link { display: inline-block; margin: 20px 0 0 20px; font-size: .8rem; color: #ffb547; }
+.project-preview-caption .live-link:hover { text-decoration: underline; }
+.live-tag { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; padding: 2px 8px; border: 1px solid #3ddc8466; border-radius: 999px; font: 600 .65rem var(--font-mono); letter-spacing: .14em; color: #3ddc84; vertical-align: 1px; }
+.live-tag i { width: 6px; height: 6px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 8px #3ddc84; animation: hud-pulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .live-tag i { animation: none; } }
 .project-case { position: relative; width: min(100%,1000px); padding: 32px; background: #111614; border: 1px solid #34483b; }
 .case-close { display: block; margin-left: auto; padding: 12px 0 12px 20px; font-size: .8rem; letter-spacing: .1em; }
 .case-hero { width: 100%; max-height: 60vh; object-fit: contain; margin: 30px 0; background: #080c0a; }

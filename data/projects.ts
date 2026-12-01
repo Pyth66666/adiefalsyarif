@@ -12,11 +12,11 @@ export const projects: Project[] = [
     "id": "logs-checker",
     "index": "01",
     "title": "Logs Checker",
-    "tagline": "A local forensics tool that finds attacks in millions of log lines and writes the report.",
+    "tagline": "A forensics tool that finds attacks in millions of log lines, free to use in your browser.",
     "category": "CYBERSECURITY / DIGITAL FORENSICS",
     "year": "2026",
-    "description": "Logs Checker scans very large log sets (IIS, nginx/Apache, Linux, Windows event logs and plain text) for malicious activity and writes a forensic report: a summary, a timeline, source IPs, the rules that fired and searchable findings. Detection rules cover recon, web attacks, web shells, reverse shells, credential theft, persistence, lateral movement and brute force. A Link map draws attacker IPs, attack types, MITRE ATT&CK techniques and targets as an investigation board, and Compare checks its findings against an original report. It runs on the investigator’s own computer; threat-intel lookups and AI review are optional and off in offline mode. I built it for real incident-response work.",
-    "problem": "Investigators have to find the real attack inside millions of log lines without sending client evidence to outside services.",
+    "description": "Logs Checker scans very large log sets (IIS, nginx/Apache, Linux, Windows event logs and plain text) for malicious activity and writes a forensic report: a summary, a timeline, source IPs, the rules that fired and searchable findings. Detection rules cover recon, web attacks, web shells, reverse shells, credential theft, persistence, lateral movement and brute force. A Link map draws attacker IPs, attack types, MITRE ATT&CK techniques and targets as an investigation board, and Compare checks its findings against an original report. The browser edition at logs.adiefalsyarif.my is open to everyone: logs are read from your own disk and never uploaded. I built it for real incident-response work.",
+    "problem": "Investigators have to find the real attack inside millions of log lines without sending evidence to outside services.",
     "solution": "Run rule-based detection locally, group hits into findings, and help explain the case with a link map and report comparison.",
     "technologies": [
       "Node.js",
@@ -28,12 +28,99 @@ export const projects: Project[] = [
     "image": "",
     "gallery": [],
     "github": "",
-    "demo": "",
+    "demo": "https://logs.adiefalsyarif.my",
     "accent": "build"
   },
   {
-    "id": "apexelerate",
+    "id": "anatomy-360",
     "index": "02",
+    "title": "Anatomy 360",
+    "tagline": "A free full-body 3D anatomy atlas in the browser, now with veterinary models.",
+    "category": "EDUCATION / 3D WEB",
+    "year": "2026",
+    "description": "Anatomy 360 builds on Dr. Murat Altun’s open-source anatomy simulator, which turns the Z-Anatomy dataset into a browser viewer with 2,914 clickable structures. I added English localization, a female body, improvements to the structure browser and viewer interactions, and a separate veterinary atlas with dog, horse and cow models. It is open source for students.",
+    "problem": "Detailed anatomy models usually need heavy desktop software, which keeps them out of students’ hands.",
+    "solution": "Extend an open-source browser atlas so more students can explore human and animal anatomy for free.",
+    "technologies": [
+      "Three.js",
+      "JavaScript",
+      "3D models",
+      "Localization"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/Anatomy",
+    "demo": "https://anatomy.adiefalsyarif.my",
+    "accent": "build"
+  },
+  {
+    "id": "utility-hub",
+    "index": "03",
+    "title": "Utility Hub",
+    "tagline": "Everyday tools for PDFs, photos, business cards and text that run in your browser. Nothing is uploaded.",
+    "category": "TOOLS / PRIVACY-FIRST WEB",
+    "year": "2026",
+    "description": "Utility Hub is a free toolbox for everyday jobs: merge, split and rotate PDFs, resize, convert and compress images (with EXIF stripping), make business cards, split grids and handle text and data formats. Everything runs on your own device: no uploads, no accounts, no ads, no tracking, and it works offline.",
+    "problem": "Most free online tools ask you to upload private files to someone else’s server.",
+    "solution": "Do the same everyday jobs entirely in the browser, with nothing leaving the device.",
+    "technologies": [
+      "JavaScript",
+      "Web Workers",
+      "PDF tools",
+      "Offline-first"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "",
+    "demo": "https://tools.adiefalsyarif.my",
+    "accent": "build"
+  },
+  {
+    "id": "kl-3d",
+    "index": "04",
+    "title": "Kuala Lumpur 3D",
+    "tagline": "Fly or walk a 1:1-scale 3D Kuala Lumpur city centre, right in your browser.",
+    "category": "3D WEB / MAPS",
+    "year": "2026",
+    "description": "A playable 3D map of central Kuala Lumpur built from OpenStreetMap data. Fly or walk the real streets at eye height, switch between day and night, teleport to twelve landmarks and export the city for Blender. Stacked flyovers, ramps and tunnels come from the map’s bridge and layer tags, and the ground follows real terrain data. It runs on phones too.",
+    "problem": "Exploring a real city in 3D usually needs heavy GIS software or a game engine.",
+    "solution": "Convert open map data into a compact scene that streams into the browser.",
+    "technologies": [
+      "Three.js",
+      "OpenStreetMap",
+      "Python",
+      "Node.js"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/malaysia-kuala-lumpur",
+    "demo": "https://pyth66666.github.io/malaysia-kuala-lumpur/",
+    "accent": "build"
+  },
+  {
+    "id": "hikayat-melaka",
+    "index": "05",
+    "title": "Hikayat Melaka",
+    "tagline": "A night walk through 15th-century Melaka, drawn in hybrid ASCII 3D. A game-jam game.",
+    "category": "GAME / GAME JAM",
+    "year": "2026",
+    "description": "A game-jam game set in a Malay kampung in 15th-century Melaka at night. Walk the village, talk to people, enter a house and fight with silat, all rendered through a hybrid ASCII filter on a 3D scene. Playable in the browser with keyboard controls.",
+    "problem": "Malaysian history rarely shows up in games people can just open and play.",
+    "solution": "Turn a historical setting into a short, atmospheric browser game.",
+    "technologies": [
+      "Three.js",
+      "ASCII renderer",
+      "JavaScript"
+    ],
+    "image": "",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/hikayat-melaka",
+    "demo": "https://pyth66666.github.io/hikayat-melaka/",
+    "accent": "create"
+  },
+  {
+    "id": "apexelerate",
+    "index": "06",
     "title": "Apexelerate",
     "tagline": "A guided path from idea to working code, with an AI tutor that explains what you built.",
     "category": "AI / LEARNING TOOLS",
@@ -55,30 +142,8 @@ export const projects: Project[] = [
     "accent": "build"
   },
   {
-    "id": "anatomy-360",
-    "index": "03",
-    "title": "Anatomy 360",
-    "tagline": "A free full-body 3D anatomy atlas in the browser, now with veterinary models.",
-    "category": "EDUCATION / 3D WEB",
-    "year": "2026",
-    "description": "Anatomy 360 builds on Dr. Murat Altun’s open-source anatomy simulator, which turns the Z-Anatomy dataset into a browser viewer with 2,914 clickable structures. I added English localization, a female body, improvements to the structure browser and viewer interactions, and a separate veterinary atlas with dog, horse and cow models. It is open source for students.",
-    "problem": "Detailed anatomy models usually need heavy desktop software, which keeps them out of students’ hands.",
-    "solution": "Extend an open-source browser atlas so more students can explore human and animal anatomy for free.",
-    "technologies": [
-      "Three.js",
-      "JavaScript",
-      "3D models",
-      "Localization"
-    ],
-    "image": "",
-    "gallery": [],
-    "github": "https://github.com/Pyth66666/Anatomy",
-    "demo": "https://anatomy.adiefalsyarif.my",
-    "accent": "build"
-  },
-  {
     "id": "oralviu",
-    "index": "04",
+    "index": "07",
     "title": "OralViu",
     "tagline": "A remote dental-monitoring concept with a working app demo.",
     "category": "HEALTH TECH / DORMATHON",
@@ -98,7 +163,7 @@ export const projects: Project[] = [
   },
   {
     "id": "lumio",
-    "index": "05",
+    "index": "08",
     "title": "LUMIO — Your Electricity Checker",
     "tagline": "An ImagineHack demo for analysing building electricity bills.",
     "category": "ENERGY / IMAGINEHACK",
@@ -118,7 +183,7 @@ export const projects: Project[] = [
   },
   {
     "id": "ai-cv-analysis",
-    "index": "06",
+    "index": "09",
     "title": "AI CV Analysis Prototype",
     "tagline": "A team-built recruitment research and CV-analysis demo.",
     "category": "AI / ALIBABA HACKATHON",
@@ -138,7 +203,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hydrospark",
-    "index": "07",
+    "index": "10",
     "title": "HYDROSPARK",
     "tagline": "Best Technical Concept at the UM–Cradle National Deep Tech Challenge.",
     "category": "DEEP TECH / HACKATHON",
@@ -155,7 +220,7 @@ export const projects: Project[] = [
   },
   {
     "id": "putrahack",
-    "index": "08",
+    "index": "11",
     "title": "Farm-to-Retail Traceability",
     "tagline": "A PutraHack finalist concept for transparent agricultural pricing.",
     "category": "BLOCKCHAIN / HACKATHON",
@@ -175,7 +240,7 @@ export const projects: Project[] = [
   },
   {
     "id": "cyclist-wardrobe",
-    "index": "09",
+    "index": "12",
     "title": "Cyclist Wardrobe",
     "tagline": "An independent frontend redesign prototype for a specialist cycling retailer.",
     "category": "REACT / FRONTEND PROTOTYPE",
@@ -196,7 +261,7 @@ export const projects: Project[] = [
   },
   {
     "id": "sepang-radar",
-    "index": "10",
+    "index": "13",
     "title": "F1 Sepang Radar",
     "tagline": "A motorsport community interface for tracking sightings, drivers, events, and discussion.",
     "category": "WEB / MAPS / COMMUNITY",
@@ -217,7 +282,7 @@ export const projects: Project[] = [
   },
   {
     "id": "knowledge-capture",
-    "index": "11",
+    "index": "14",
     "title": "Knowledge Capture",
     "tagline": "A local-first system for saving and finding useful written knowledge.",
     "category": "PYTHON / LOCAL TOOLS",
@@ -238,7 +303,7 @@ export const projects: Project[] = [
   },
   {
     "id": "rooted",
-    "index": "12",
+    "index": "15",
     "title": "ROOTED.MY Exploration",
     "tagline": "Exploring AI-assisted analysis of shampoo ingredients.",
     "category": "AI / PRODUCT CONCEPT",
@@ -255,7 +320,7 @@ export const projects: Project[] = [
   },
   {
     "id": "pocket-orbit",
-    "index": "13",
+    "index": "16",
     "title": "Pocket Orbit",
     "tagline": "A playable little browser game inside this portfolio.",
     "category": "WEB / INTERACTIVE",
@@ -276,7 +341,7 @@ export const projects: Project[] = [
   },
   {
     "id": "netbeans-bridge",
-    "index": "14",
+    "index": "17",
     "title": "NetBeans Bridge",
     "tagline": "A private bridge for working with local Java coursework.",
     "category": "JAVA / DEVELOPER TOOLS",
