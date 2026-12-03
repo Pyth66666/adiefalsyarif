@@ -134,6 +134,8 @@ function EventRow({ event }: { event: EventItem }) {
 const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
 /** Newest first. Understands ISO dates, "Month YYYY", "YYYY" and ranges like "2024–2025". */
 function eventSortKey(e: EventItem): number {
+  // Upcoming events lead the log, dated or not.
+  if (e.status === "upcoming") return Number.MAX_SAFE_INTEGER;
   if (e.date && !Number.isNaN(Date.parse(e.date))) { const d = new Date(e.date); return d.getFullYear() * 12 + d.getMonth(); }
   const text = `${e.year ?? ""}`.toLowerCase();
   const years = text.match(/\d{4}/g);

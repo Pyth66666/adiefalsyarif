@@ -118,7 +118,7 @@ export function Cockpit({ opening }: { opening: boolean }) {
       <p className="hud-role hud-roles">
         {["CEO, HACKDEV MY", "YOUTH AMBASSADOR, CYBERJAYA", "CO-FOUNDER, ROOTED"].map(r => <span key={r}>{r}</span>)}
       </p>
-      <p className="hud-next"><span className="hud-next-dot" aria-hidden="true" />NEXT MISSION · HOSTING THE FIRST CLAUDE IMPACT LAB · DEC 2026</p>
+      <p className="hud-next"><span className="hud-next-dot" aria-hidden="true" />NEXT MISSION · HOSTING HACKDEV CONVERGENCE</p>
     </div>
 
     {/* Cockpit frame: dark interior with three canopy panes cut out */}

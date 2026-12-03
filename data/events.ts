@@ -7,12 +7,12 @@ export interface EventItem {
 // intentionally omitted where the résumé/profile does not give them.
 export const events: EventItem[] = [
   {
-    "id": "claude-impact-lab-2026",
-    "name": "CLAUDE IMPACT LAB",
-    "org": "First event in preparation · hosting planned",
-    "year": "November 2026",
+    "id": "hackdev-convergence",
+    "name": "HACKDEV CONVERGENCE",
+    "org": "HackDev MY · hosting",
+    "year": "In progress",
     "status": "upcoming",
-    "story": "Preparing to host the first Claude Impact Lab in November."
+    "story": "Preparing to host HackDev Convergence."
   },
   {
     "id": "cyberjaya-youth-ambassador-2026",

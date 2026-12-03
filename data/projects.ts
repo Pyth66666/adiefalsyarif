@@ -2,7 +2,7 @@ export interface Project {
   id: string; index: string; title: string; tagline: string; category: string; year: string;
   description: string; problem: string; solution: string; technologies: string[];
   image: string; gallery: string[]; github: string; demo: string; accent: "build" | "create";
-  /** "paper" for research: shown with a RESEARCH tag and linked to its repository. */
+  /** "paper" for research: shown with a RESEARCH tag; demo is the paper itself, github its code. */
   kind?: "paper";
 }
 
@@ -30,7 +30,7 @@ export const projects: Project[] = [
     "image": "/live/research.webp",
     "gallery": [],
     "github": "https://github.com/Pyth66666/MYSSP-PROJECT-A-3",
-    "demo": "",
+    "demo": "/research/myssp-2026-physics-discovery.pdf",
     "accent": "build",
     "kind": "paper"
   },

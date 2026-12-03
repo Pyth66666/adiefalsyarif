@@ -7,7 +7,7 @@ const now = [
   { word: "LEADING", desc: "HackDev MY as CEO" },
   { word: "REPRESENTING", desc: "Cyberjaya as a Youth Ambassador" },
   { word: "BUILDING", desc: "Rooted, the startup I co-founded" },
-  { word: "HOSTING", desc: "the first Claude Impact Lab (in progress)" },
+  { word: "HOSTING", desc: "HackDev Convergence (in progress)" },
 ];
 
 /**

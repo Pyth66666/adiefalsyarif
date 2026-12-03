@@ -7,7 +7,7 @@
 
 No personal phone number or student identifier was published. No event date was invented. ROOTED.MY remains an exploration and is not presented as a founded company. CMS entries override the local project, event and statistic lists once published. Empty media lists remain empty rather than showing fabricated photography or passes.
 
-October 2026 audit: Adief_Master_CV_Proofread_Oct2026.docx (14 October 2026) supplied the more recent role, ImagineHack, MYSSP, project, speaker, creative campaign and training details. It supersedes conflicting year and audience numbers in the July résumé. Claude Impact Lab is listed as planned for November based on Adief’s own announcement; no completion claim is made. The newer CV also supplied the current LinkedIn URL.
+October 2026 audit: Adief_Master_CV_Proofread_Oct2026.docx (14 October 2026) supplied the more recent role, ImagineHack, MYSSP, project, speaker, creative campaign and training details. It supersedes conflicting year and audience numbers in the July résumé. HackDev Convergence is listed as in progress, with no date, at Adief’s request (December 2026); no completion claim is made. The newer CV also supplied the current LinkedIn URL.
 
 
 ## Planet textures
