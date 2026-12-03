@@ -2,6 +2,8 @@ export interface Project {
   id: string; index: string; title: string; tagline: string; category: string; year: string;
   description: string; problem: string; solution: string; technologies: string[];
   image: string; gallery: string[]; github: string; demo: string; accent: "build" | "create";
+  /** "paper" for research: shown with a RESEARCH tag and linked to its repository. */
+  kind?: "paper";
 }
 
 // Public summaries based on Adief's October 2026 profile context, October 2026 master CV,
@@ -9,8 +11,32 @@ export interface Project {
 // Published CMS projects take precedence over these local entries.
 export const projects: Project[] = [
   {
-    "id": "logs-checker",
+    "id": "myssp-physics-agents",
     "index": "01",
+    "title": "AI Agents for Physics Discovery",
+    "tagline": "MYSSP 2026 research paper: can an AI find a physics law it has never seen by running its own experiments?",
+    "category": "AI EVALUATION / MYSSP 2026",
+    "year": "2026",
+    "description": "A research paper written for MYSSP 2026 with Ananya Prasad and Tang Yi Zhe, mentored by Fan Xiaoyan. We gave AI agents a Python lab with five physics laws redesigned so they could not be remembered from training, and asked them to find each law by running experiments. Answers were checked with SymPy. We tested 9 commercial and 4 open-source models across four lab designs, 50 runs per model. The top models found 98 to 100% of the laws in a clean lab and 90 to 100% with 3% sensor noise; the smallest open-source models found none. Notes the agent wrote to itself did not help a small model, while a two-agent CrewAI setup raised deepseek-v4-flash from 25 to 38 out of 50.",
+    "problem": "Benchmarks of AI 'discovery' often test laws the model already memorised, so a correct answer may be recall rather than reasoning.",
+    "solution": "Use counterfactual laws in a sandboxed lab, let the agent design its own experiments, grade the final formula symbolically, and compare models, noise levels and agent set-ups.",
+    "technologies": [
+      "Python",
+      "SymPy",
+      "LLM agents",
+      "CrewAI",
+      "Experiment design"
+    ],
+    "image": "/live/research.webp",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/MYSSP-PROJECT-A-3",
+    "demo": "",
+    "accent": "build",
+    "kind": "paper"
+  },
+  {
+    "id": "logs-checker",
+    "index": "02",
     "title": "Logs Checker",
     "tagline": "A forensics tool that finds attacks in millions of log lines, free to use in your browser.",
     "category": "CYBERSECURITY / DIGITAL FORENSICS",
@@ -32,8 +58,30 @@ export const projects: Project[] = [
     "accent": "build"
   },
   {
+    "id": "laluan-kl",
+    "index": "03",
+    "title": "Laluan KL",
+    "tagline": "A free Klang Valley route planner: train, bus and walking, with where to change and what it costs.",
+    "category": "TRANSPORT / WEB APP",
+    "year": "2026",
+    "description": "Laluan KL plans trips across the Klang Valley by train, bus and on foot, showing each leg, where to change, the time and the fare. Pick Fastest, Cheapest or Fewest changes, use student, senior or OKU fares, and open the Makan tab for food near the stations. It is built from the official data.gov.my GTFS feeds with corrected interchanges and an OpenStreetMap street map. Fares are estimates and times use average speeds, not live timetables. Open to everyone at jalan.adiefalsyarif.my.",
+    "problem": "Getting around the Klang Valley means jumping between apps to work out lines, transfers and fares.",
+    "solution": "Combine the official rail and bus data into one planner that shows the whole trip, the changes and the cost in one place.",
+    "technologies": [
+      "GTFS (data.gov.my)",
+      "Route search",
+      "OpenStreetMap",
+      "Static web app"
+    ],
+    "image": "/live/jalan.webp",
+    "gallery": [],
+    "github": "",
+    "demo": "https://jalan.adiefalsyarif.my",
+    "accent": "build"
+  },
+  {
     "id": "anatomy-360",
-    "index": "02",
+    "index": "04",
     "title": "Anatomy 360",
     "tagline": "A free full-body 3D anatomy atlas in the browser, now with veterinary models.",
     "category": "EDUCATION / 3D WEB",
@@ -55,7 +103,7 @@ export const projects: Project[] = [
   },
   {
     "id": "utility-hub",
-    "index": "03",
+    "index": "05",
     "title": "Utility Hub",
     "tagline": "Everyday tools for PDFs, photos, business cards and text that run in your browser. Nothing is uploaded.",
     "category": "TOOLS / PRIVACY-FIRST WEB",
@@ -77,7 +125,7 @@ export const projects: Project[] = [
   },
   {
     "id": "kl-3d",
-    "index": "04",
+    "index": "06",
     "title": "Kuala Lumpur 3D",
     "tagline": "Fly or walk a 1:1-scale 3D Kuala Lumpur city centre, right in your browser.",
     "category": "3D WEB / MAPS",
@@ -99,7 +147,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hikayat-melaka",
-    "index": "05",
+    "index": "07",
     "title": "Hikayat Melaka",
     "tagline": "A night walk through 15th-century Melaka, drawn in hybrid ASCII 3D. A game-jam game.",
     "category": "GAME / GAME JAM",
@@ -120,7 +168,7 @@ export const projects: Project[] = [
   },
   {
     "id": "apexelerate",
-    "index": "06",
+    "index": "08",
     "title": "Apexelerate",
     "tagline": "A guided path from idea to working code, with an AI tutor that explains what you built.",
     "category": "AI / LEARNING TOOLS",
@@ -143,7 +191,7 @@ export const projects: Project[] = [
   },
   {
     "id": "oralviu",
-    "index": "07",
+    "index": "09",
     "title": "OralViu",
     "tagline": "A remote dental-monitoring concept with a working app demo.",
     "category": "HEALTH TECH / DORMATHON",
@@ -163,7 +211,7 @@ export const projects: Project[] = [
   },
   {
     "id": "lumio",
-    "index": "08",
+    "index": "10",
     "title": "LUMIO — Your Electricity Checker",
     "tagline": "An ImagineHack demo for analysing building electricity bills.",
     "category": "ENERGY / IMAGINEHACK",
@@ -183,7 +231,7 @@ export const projects: Project[] = [
   },
   {
     "id": "ai-cv-analysis",
-    "index": "09",
+    "index": "11",
     "title": "AI CV Analysis Prototype",
     "tagline": "A team-built recruitment research and CV-analysis demo.",
     "category": "AI / ALIBABA HACKATHON",
@@ -203,7 +251,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hydrospark",
-    "index": "10",
+    "index": "12",
     "title": "HYDROSPARK",
     "tagline": "Best Technical Concept at the UM–Cradle National Deep Tech Challenge.",
     "category": "DEEP TECH / HACKATHON",
@@ -220,7 +268,7 @@ export const projects: Project[] = [
   },
   {
     "id": "putrahack",
-    "index": "11",
+    "index": "13",
     "title": "Farm-to-Retail Traceability",
     "tagline": "A PutraHack finalist concept for transparent agricultural pricing.",
     "category": "BLOCKCHAIN / HACKATHON",
@@ -240,7 +288,7 @@ export const projects: Project[] = [
   },
   {
     "id": "cyclist-wardrobe",
-    "index": "12",
+    "index": "14",
     "title": "Cyclist Wardrobe",
     "tagline": "An independent frontend redesign prototype for a specialist cycling retailer.",
     "category": "REACT / FRONTEND PROTOTYPE",
@@ -261,7 +309,7 @@ export const projects: Project[] = [
   },
   {
     "id": "sepang-radar",
-    "index": "13",
+    "index": "15",
     "title": "F1 Sepang Radar",
     "tagline": "A motorsport community interface for tracking sightings, drivers, events, and discussion.",
     "category": "WEB / MAPS / COMMUNITY",
@@ -282,7 +330,7 @@ export const projects: Project[] = [
   },
   {
     "id": "knowledge-capture",
-    "index": "14",
+    "index": "16",
     "title": "Knowledge Capture",
     "tagline": "A local-first system for saving and finding useful written knowledge.",
     "category": "PYTHON / LOCAL TOOLS",
@@ -303,7 +351,7 @@ export const projects: Project[] = [
   },
   {
     "id": "rooted",
-    "index": "15",
+    "index": "17",
     "title": "ROOTED.MY Exploration",
     "tagline": "Exploring AI-assisted analysis of shampoo ingredients.",
     "category": "AI / PRODUCT CONCEPT",
@@ -320,7 +368,7 @@ export const projects: Project[] = [
   },
   {
     "id": "pocket-orbit",
-    "index": "16",
+    "index": "18",
     "title": "Pocket Orbit",
     "tagline": "A playable little browser game inside this portfolio.",
     "category": "WEB / INTERACTIVE",
@@ -341,7 +389,7 @@ export const projects: Project[] = [
   },
   {
     "id": "netbeans-bridge",
-    "index": "17",
+    "index": "19",
     "title": "NetBeans Bridge",
     "tagline": "A private bridge for working with local Java coursework.",
     "category": "JAVA / DEVELOPER TOOLS",

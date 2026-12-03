@@ -48,6 +48,7 @@ export function ProjectExplorer() {
         {images.length > 1 && <div className="preview-scrubber" aria-label="Project preview images">{images.map((_, i) =>
           <button key={i} aria-label={`View screenshot ${i + 1}`} aria-pressed={frame === i} onClick={() => setFrame(i)} />)}</div>}
         <div className="project-preview-caption"><p>{active.tagline}</p><button onClick={() => open(active.id)}>EXPLORE PROJECT ↗</button>
+          {active.kind === "paper" && active.github && <a className="live-link" data-kind="paper" href={active.github} target="_blank" rel="noreferrer">READ THE RESEARCH · CODE AND RESULTS ↗</a>}
           {isLive(active) && <a className="live-link" href={active.demo} target="_blank" rel="noreferrer">OPEN LIVE SITE · FREE TO USE ↗</a>}
           {images.length > 1 && <p className="mt-3 !text-xs">Move across the image or choose a frame above.</p>}</div>
       </div>
@@ -65,7 +66,7 @@ export function ProjectRow({ project, expanded, onHover, onOpen }: {
     className="project-row" data-active={expanded} data-cursor="view" aria-haspopup="dialog">
     <span className="project-row-number">{project.index}</span>
     <span className="project-row-copy"><span className="project-row-title">{project.title}</span>
-      <span className="project-row-meta">{isLive(project) && <span className="live-tag"><i aria-hidden="true" />LIVE</span>}{project.category} · {project.year}</span>
+      <span className="project-row-meta">{project.kind === "paper" ? <span className="live-tag" data-kind="paper"><i aria-hidden="true" />RESEARCH</span> : isLive(project) && <span className="live-tag"><i aria-hidden="true" />LIVE</span>}{project.category} · {project.year}</span>
       {expanded && <span className="project-row-desc">{project.tagline}</span>}</span><span aria-hidden="true">↗</span>
   </button>;
 }
@@ -87,7 +88,7 @@ export function ProjectModalView({ project, onClose, origin, initialFrame = 0 }:
       {project.technologies.length > 0 && <div className="mt-10"><h3 className="eyebrow text-paper/50">BUILT WITH</h3><div className="mt-4 flex flex-wrap gap-2">{project.technologies.map(t => <span key={t} className="border border-white/20 px-3 py-2 text-sm">{t}</span>)}</div></div>}
       <div className="mt-10 flex flex-wrap gap-4">
         {project.demo && <a href={project.demo} target="_blank" rel="noreferrer" className="bg-build px-5 py-3 text-sm text-ink">TRY THE PROJECT ↗</a>}
-        {project.github && <a href={project.github} target="_blank" rel="noreferrer" className="border border-white/20 px-5 py-3 text-sm">VIEW SOURCE ↗</a>}
+        {project.github && <a href={project.github} target="_blank" rel="noreferrer" className={project.demo ? "border border-white/20 px-5 py-3 text-sm" : "bg-build px-5 py-3 text-sm text-ink"}>{project.kind === "paper" ? "VIEW THE RESEARCH ↗" : "VIEW SOURCE ↗"}</a>}
       </div>
     </motion.article>
   </DialogSurface>;

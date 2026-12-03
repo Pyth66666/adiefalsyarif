@@ -201,6 +201,9 @@ html.lenis body {
 .live-tag { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; padding: 2px 8px; border: 1px solid #3ddc8466; border-radius: 999px; font: 600 .65rem var(--font-mono); letter-spacing: .14em; color: #3ddc84; vertical-align: 1px; }
 .live-tag i { width: 6px; height: 6px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 8px #3ddc84; animation: hud-pulse 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .live-tag i { animation: none; } }
+.live-tag[data-kind="paper"] { color: #e8b04a; border-color: #e8b04a66; }
+.live-tag[data-kind="paper"] i, .live-card-host[data-kind="paper"] i { background: #e8b04a; box-shadow: 0 0 8px #e8b04a; animation: none; }
+.live-link[data-kind="paper"] { color: #e8b04a; }
 .project-case { position: relative; width: min(100%,1000px); padding: 32px; background: #111614; border: 1px solid #34483b; }
 .case-close { display: block; margin-left: auto; padding: 12px 0 12px 20px; font-size: .8rem; letter-spacing: .1em; }
 .case-hero { width: 100%; max-height: 60vh; object-fit: contain; margin: 30px 0; background: #080c0a; }
