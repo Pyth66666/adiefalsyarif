@@ -7,6 +7,7 @@ import { PageTransitionProvider } from "@/components/shared/PageTransition";
 import { site } from "@/data/site";
 import { ThemeProvider } from "@/components/experience/ThemeProvider";
 import { AmbientAudio } from "@/components/shared/AmbientAudio";
+import { BackToTop } from "@/components/shared/BackToTop";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -63,6 +64,7 @@ export default function RootLayout({
           <PageTransitionProvider>{children}</PageTransitionProvider>
           <CustomCursor />
           <AmbientAudio />
+          <BackToTop />
         </LenisProvider></ThemeProvider>
       </body>
     </html>

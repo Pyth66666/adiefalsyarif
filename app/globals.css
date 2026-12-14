@@ -662,6 +662,12 @@ html { font-synthesis-weight: none; }
 /* Sound toggle on pages other than the home cockpit (which has its own) */
 .ambient-toggle { position:fixed; right:16px; bottom:16px; z-index:60; font:11px var(--font-mono); letter-spacing:.2em; color:#8a8f96; padding:8px 10px; border:1px solid #2a2d33; border-radius:4px; background:rgba(8,9,12,.75); }
 .ambient-toggle[aria-pressed=true] { color:var(--amber); border-color:var(--amber-dim); }
+.back-to-top { position:fixed; right:16px; bottom:16px; z-index:60; display:inline-flex; align-items:center; gap:6px; font:11px var(--font-mono); letter-spacing:.2em; color:#c9ccd1; padding:10px 12px; border:1px solid #2a2d33; border-radius:4px; background:rgba(8,9,12,.8); backdrop-filter:blur(6px); opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .25s, transform .25s, color .2s, border-color .2s; }
+.back-to-top[data-above-sound=true] { bottom:60px; }
+.back-to-top[data-shown=true] { opacity:1; transform:none; pointer-events:auto; }
+.back-to-top:hover, .back-to-top:focus-visible { color:var(--amber); border-color:var(--amber-dim); }
+.back-to-top span { font-size:13px; }
+@media (prefers-reduced-motion: reduce) { .back-to-top { transition:none; transform:none; } }
 
 /* ---------- BUILD: live projects as pictures that open the site ---------- */
 .live-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,24px); }
