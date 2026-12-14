@@ -124,5 +124,50 @@ export const photos: Photo[] = [
     "category": "STREET",
     "width": 853,
     "height": 1280
+  },
+  {
+    "id": "places-maple-garden",
+    "src": "/photos/places-maple-garden.webp",
+    "title": "Red maple in spring",
+    "location": "Japan",
+    "category": "PLACES",
+    "width": 1280,
+    "height": 855
+  },
+  {
+    "id": "places-cherry-avenue",
+    "src": "/photos/places-cherry-avenue.webp",
+    "title": "Under the cherry trees",
+    "location": "Japan",
+    "category": "PLACES",
+    "width": 1280,
+    "height": 855
+  },
+  {
+    "id": "places-kyoto-dusk",
+    "src": "/photos/places-kyoto-dusk.webp",
+    "title": "Kyoto at dusk",
+    "location": "Kyoto, Japan",
+    "category": "PLACES",
+    "width": 1280,
+    "height": 856
+  },
+  {
+    "id": "places-yasaka-pagoda",
+    "src": "/photos/places-yasaka-pagoda.webp",
+    "title": "Yasaka Pagoda at sunset",
+    "location": "Kyoto, Japan",
+    "category": "PLACES",
+    "width": 856,
+    "height": 1280
+  },
+  {
+    "id": "places-fuji-flowers",
+    "src": "/photos/places-fuji-flowers.webp",
+    "title": "Fuji above the blue flowers",
+    "location": "Mount Fuji, Japan",
+    "category": "PLACES",
+    "width": 967,
+    "height": 1280
   }
 ];
