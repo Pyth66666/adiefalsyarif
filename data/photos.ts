@@ -4,7 +4,7 @@ export interface Photo {
   title: string;
   location: string;
   date?: string;
-  category: "PEOPLE" | "PLACES" | "EVENTS" | "STREET" | "TRAVEL";
+  category: "PEOPLE" | "PLACES" | "EVENTS" | "STREET";
   camera?: string;
   lens?: string;
   aperture?: string;
@@ -14,7 +14,7 @@ export interface Photo {
   height: number;
 }
 
-export const photoCategories = ["ALL", "PEOPLE", "PLACES", "EVENTS", "STREET", "TRAVEL"] as const;
+export const photoCategories = ["ALL", "PEOPLE", "PLACES", "EVENTS", "STREET"] as const;
 
 export const photos: Photo[] = [
   {
@@ -88,5 +88,41 @@ export const photos: Photo[] = [
     "category": "EVENTS",
     "width": 1800,
     "height": 1200
+  },
+  {
+    "id": "street-fruit-stall",
+    "src": "/photos/street-fruit-stall.webp",
+    "title": "The corner fruit stall",
+    "location": "",
+    "category": "STREET",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "street-lanterns",
+    "src": "/photos/street-lanterns.webp",
+    "title": "Lanterns over a closed street",
+    "location": "",
+    "category": "STREET",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "street-yellow-wall",
+    "src": "/photos/street-yellow-wall.webp",
+    "title": "Yellow wall",
+    "location": "",
+    "category": "STREET",
+    "width": 853,
+    "height": 1280
+  },
+  {
+    "id": "street-sticker-pole",
+    "src": "/photos/street-sticker-pole.webp",
+    "title": "The sticker pole",
+    "location": "",
+    "category": "STREET",
+    "width": 853,
+    "height": 1280
   }
 ];

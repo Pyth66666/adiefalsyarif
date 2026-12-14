@@ -206,6 +206,6 @@ export interface PublicContent {
   profile: DbProfile | null;
 }
 
-export const PHOTO_CATEGORIES = ["PEOPLE", "PLACES", "EVENTS", "STREET", "TRAVEL"] as const;
+export const PHOTO_CATEGORIES = ["PEOPLE", "PLACES", "EVENTS", "STREET"] as const;
 export const PROJECT_STATUSES = ["completed", "ongoing", "archived"] as const;
 export const EVENT_STATUSES = ["upcoming", "ongoing", "completed"] as const;

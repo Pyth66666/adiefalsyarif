@@ -52,7 +52,7 @@ export function PhotoEditor({ item, media }: Props) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput name="title" label="TITLE" defaultValue={item?.title ?? ""} />
-        <Select name="category" label="CATEGORY" defaultValue={item?.category ?? "STREET"} options={["PEOPLE", "PLACES", "EVENTS", "STREET", "TRAVEL"].map((c) => ({ value: c, label: c }))} />
+        <Select name="category" label="CATEGORY" defaultValue={item?.category ?? "STREET"} options={["PEOPLE", "PLACES", "EVENTS", "STREET"].map((c) => ({ value: c, label: c }))} />
       </div>
       <TextArea name="description" label="DESCRIPTION" defaultValue={item?.description ?? ""} />
       <div className="grid gap-4 sm:grid-cols-2">

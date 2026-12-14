@@ -87,7 +87,7 @@ export function NewPhotoManager() {
                     onChange={(e) => update(p.key, { category: e.target.value })}
                     className="w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-zinc-100 outline-none"
                   >
-                    {["PEOPLE", "PLACES", "EVENTS", "STREET", "TRAVEL"].map((c) => (
+                    {["PEOPLE", "PLACES", "EVENTS", "STREET"].map((c) => (
                       <option key={c} value={c} className="bg-zinc-900">{c}</option>
                     ))}
                   </select>

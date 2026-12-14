@@ -45,7 +45,7 @@ function toPhoto(p: DbPhoto): Photo {
     title: p.title ?? "",
     location: p.location ?? "",
     date: p.date ?? undefined,
-    category: (["PEOPLE", "PLACES", "EVENTS", "STREET", "TRAVEL"] as const).includes(p.category as Photo["category"])
+    category: (["PEOPLE", "PLACES", "EVENTS", "STREET"] as const).includes(p.category as Photo["category"])
       ? (p.category as Photo["category"])
       : "STREET",
     camera: p.camera ?? undefined,

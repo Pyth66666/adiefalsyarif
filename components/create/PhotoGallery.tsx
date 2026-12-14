@@ -6,7 +6,7 @@ import { PhotoViewer } from "./PhotoViewer";
 import { useCms } from "@/components/cms/CmsGate";
 import type { PhotoExif } from "@/lib/exif";
 import { imageOrigin, type ImageOrigin } from "@/components/shared/ExpandingImage";
-const PHOTO_CATEGORIES = ["ALL", "PEOPLE", "PLACES", "EVENTS", "STREET", "TRAVEL"] as const;
+const PHOTO_CATEGORIES = ["ALL", "PEOPLE", "PLACES", "EVENTS", "STREET"] as const;
 export type PhotoCategory = (typeof PHOTO_CATEGORIES)[number];
 const exifCache = new Map<string, Promise<PhotoExif>>();
 export function PhotoGallery() {
