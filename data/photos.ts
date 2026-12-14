@@ -18,6 +18,42 @@ export const photoCategories = ["ALL", "PEOPLE", "PLACES", "EVENTS", "STREET", "
 
 export const photos: Photo[] = [
   {
+    "id": "people-batik-smile",
+    "src": "/photos/people-batik-smile.webp",
+    "title": "Batik and a smile",
+    "location": "",
+    "category": "PEOPLE",
+    "width": 1200,
+    "height": 1800
+  },
+  {
+    "id": "people-bouquet",
+    "src": "/photos/people-bouquet.webp",
+    "title": "The bouquet",
+    "location": "",
+    "category": "PEOPLE",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "id": "people-garden-steps",
+    "src": "/photos/people-garden-steps.webp",
+    "title": "By the garden steps",
+    "location": "",
+    "category": "PEOPLE",
+    "width": 1616,
+    "height": 1080
+  },
+  {
+    "id": "people-garden-path",
+    "src": "/photos/people-garden-path.webp",
+    "title": "On the garden path",
+    "location": "",
+    "category": "PEOPLE",
+    "width": 1080,
+    "height": 1616
+  },
+  {
     "id": "devday-exchange-group",
     "src": "/photos/devday-exchange-group.webp",
     "title": "DevDay Exchange: the group photo",
