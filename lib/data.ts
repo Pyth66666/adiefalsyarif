@@ -151,7 +151,7 @@ export async function getPublicContent(): Promise<PublicContent> {
     },
     profile: profiles[0] ?? null,
     projects: projects.length ? projects.filter((p) => p.published).map(toProject) : projectPlaceholders.map((p) => ({ ...p })),
-    photos: photos.filter((p) => p.published).map(toPhoto),
+    photos: photos.length ? photos.filter((p) => p.published).map(toPhoto) : photoPlaceholders.map((p) => ({ ...p })),
     events: events.length ? events.filter((e) => e.published).map(toEvent) : eventPlaceholders.map((e) => ({ ...e })),
     collection: collectionItems.length ? collectionItems.filter((c) => c.published).map(toCollection) : collectionPlaceholders.map((c) => ({ ...c })),
     hackdev: {
