@@ -15,6 +15,23 @@ export const events: EventItem[] = [
     "story": "Preparing to host HackDev Convergence."
   },
   {
+    "id": "ai-nxt-2026",
+    "name": "AI NXT 2026 — 3RD RUNNER-UP",
+    "org": "Hackathon · Challenge 04 · Team 16",
+    "year": "December 2026",
+    "status": "completed",
+    "project": "U-Lift",
+    "story": "Won 3rd runner-up with U-Lift, a small box that checks a lift on every ride, predicts the failing part and proves each repair. Built on a Raspberry Pi 5 with Tencent CodeBuddy."
+  },
+  {
+    "id": "unlock-summit-uitm-2026",
+    "name": "UNLOCK SUMMIT × HACKDEV MY",
+    "org": "UiTM Shah Alam · HackDev MY as event collaborator",
+    "year": "December 2026",
+    "status": "completed",
+    "story": "HackDev MY was the event collaborator for UNLOCK: The AI and Young Professionals Summit at UiTM Shah Alam, giving mentors and workshops for its two-week AI Workplace Innovation Challenge: 35 participants in seven teams, with 300 attending the summit."
+  },
+  {
     "id": "cyberjaya-youth-ambassador-2026",
     "name": "SELECTED AS CYBERJAYA YOUTH AMBASSADOR",
     "org": "Youth Ambassador · Cyberjaya",

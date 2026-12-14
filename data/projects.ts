@@ -11,8 +11,31 @@ export interface Project {
 // Published CMS projects take precedence over these local entries.
 export const projects: Project[] = [
   {
-    "id": "myssp-physics-agents",
+    "id": "u-lift",
     "index": "01",
+    "title": "U-Lift",
+    "tagline": "3rd runner-up at AI NXT 2026: a small box that checks a lift on every ride and proves each repair.",
+    "category": "AI / IOT · HACKATHON",
+    "year": "2026",
+    "description": "U-Lift won 3rd runner-up at the AI NXT 2026 hackathon (Challenge 04, Team 16). Lifts in Malaysian flats are serviced monthly but nobody sees them wear out in between, and residents get stuck on high floors when they fail. U-Lift is a small box on each lift car that only listens: it senses motion, height and sound 50 times a second and never connects to the lift's controller or safety circuit. A cloud AI learns each lift's normal ride, spots drift, names the likely part and grades every lift A to D, with alerts to the technician's phone and a lobby screen for the building. If a car stops between floors with the doors shut, the box raises an entrapment alert itself. After a repair, the next rides are checked, so the building pays only for a fix that worked. Our prototype runs on a Raspberry Pi 5 kiosk, built with Tencent CodeBuddy and designed for U Mobile's 5G. It is a hackathon prototype, not an official U Mobile product; app screens use simulated data.",
+    "problem": "Lifts are checked monthly and are blind in between, so faults show up as breakdowns and repairs come with no proof they worked.",
+    "solution": "Listen to every ride with a non-intrusive sensor box, learn each lift's normal, predict the failing part, and verify each repair against the rides that follow.",
+    "technologies": [
+      "Raspberry Pi 5",
+      "Motion, height and sound sensing",
+      "Cloud AI",
+      "5G",
+      "Tencent CodeBuddy"
+    ],
+    "image": "/live/ulift.webp",
+    "gallery": [],
+    "github": "https://github.com/Pyth66666/ulift-pitch-animation",
+    "demo": "https://pyth66666.github.io/ulift-pitch-animation/",
+    "accent": "build"
+  },
+  {
+    "id": "myssp-physics-agents",
+    "index": "02",
     "title": "AI Agents for Physics Discovery",
     "tagline": "MYSSP 2026 research paper: can an AI find a physics law it has never seen by running its own experiments?",
     "category": "AI EVALUATION / MYSSP 2026",
@@ -36,7 +59,7 @@ export const projects: Project[] = [
   },
   {
     "id": "logs-checker",
-    "index": "02",
+    "index": "03",
     "title": "Logs Checker",
     "tagline": "A forensics tool that finds attacks in millions of log lines, free to use in your browser.",
     "category": "CYBERSECURITY / DIGITAL FORENSICS",
@@ -59,7 +82,7 @@ export const projects: Project[] = [
   },
   {
     "id": "laluan-kl",
-    "index": "03",
+    "index": "04",
     "title": "Laluan KL",
     "tagline": "A free Klang Valley route planner: train, bus and walking, with where to change and what it costs.",
     "category": "TRANSPORT / WEB APP",
@@ -81,7 +104,7 @@ export const projects: Project[] = [
   },
   {
     "id": "anatomy-360",
-    "index": "04",
+    "index": "05",
     "title": "Anatomy 360",
     "tagline": "A free full-body 3D anatomy atlas in the browser, now with veterinary models.",
     "category": "EDUCATION / 3D WEB",
@@ -103,7 +126,7 @@ export const projects: Project[] = [
   },
   {
     "id": "utility-hub",
-    "index": "05",
+    "index": "06",
     "title": "Utility Hub",
     "tagline": "Everyday tools for PDFs, photos, business cards and text that run in your browser. Nothing is uploaded.",
     "category": "TOOLS / PRIVACY-FIRST WEB",
@@ -125,7 +148,7 @@ export const projects: Project[] = [
   },
   {
     "id": "kl-3d",
-    "index": "06",
+    "index": "07",
     "title": "Kuala Lumpur 3D",
     "tagline": "Fly or walk a 1:1-scale 3D Kuala Lumpur city centre, right in your browser.",
     "category": "3D WEB / MAPS",
@@ -147,7 +170,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hikayat-melaka",
-    "index": "07",
+    "index": "08",
     "title": "Hikayat Melaka",
     "tagline": "A night walk through 15th-century Melaka, drawn in hybrid ASCII 3D. A game-jam game.",
     "category": "GAME / GAME JAM",
@@ -168,7 +191,7 @@ export const projects: Project[] = [
   },
   {
     "id": "apexelerate",
-    "index": "08",
+    "index": "09",
     "title": "Apexelerate",
     "tagline": "A guided path from idea to working code, with an AI tutor that explains what you built.",
     "category": "AI / LEARNING TOOLS",
@@ -191,7 +214,7 @@ export const projects: Project[] = [
   },
   {
     "id": "oralviu",
-    "index": "09",
+    "index": "10",
     "title": "OralViu",
     "tagline": "A remote dental-monitoring concept with a working app demo.",
     "category": "HEALTH TECH / DORMATHON",
@@ -211,7 +234,7 @@ export const projects: Project[] = [
   },
   {
     "id": "lumio",
-    "index": "10",
+    "index": "11",
     "title": "LUMIO — Your Electricity Checker",
     "tagline": "An ImagineHack demo for analysing building electricity bills.",
     "category": "ENERGY / IMAGINEHACK",
@@ -231,7 +254,7 @@ export const projects: Project[] = [
   },
   {
     "id": "ai-cv-analysis",
-    "index": "11",
+    "index": "12",
     "title": "AI CV Analysis Prototype",
     "tagline": "A team-built recruitment research and CV-analysis demo.",
     "category": "AI / ALIBABA HACKATHON",
@@ -251,7 +274,7 @@ export const projects: Project[] = [
   },
   {
     "id": "hydrospark",
-    "index": "12",
+    "index": "13",
     "title": "HYDROSPARK",
     "tagline": "Best Technical Concept at the UM–Cradle National Deep Tech Challenge.",
     "category": "DEEP TECH / HACKATHON",
@@ -268,7 +291,7 @@ export const projects: Project[] = [
   },
   {
     "id": "putrahack",
-    "index": "13",
+    "index": "14",
     "title": "Farm-to-Retail Traceability",
     "tagline": "A PutraHack finalist concept for transparent agricultural pricing.",
     "category": "BLOCKCHAIN / HACKATHON",
@@ -288,7 +311,7 @@ export const projects: Project[] = [
   },
   {
     "id": "cyclist-wardrobe",
-    "index": "14",
+    "index": "15",
     "title": "Cyclist Wardrobe",
     "tagline": "An independent frontend redesign prototype for a specialist cycling retailer.",
     "category": "REACT / FRONTEND PROTOTYPE",
@@ -309,7 +332,7 @@ export const projects: Project[] = [
   },
   {
     "id": "sepang-radar",
-    "index": "15",
+    "index": "16",
     "title": "F1 Sepang Radar",
     "tagline": "A motorsport community interface for tracking sightings, drivers, events, and discussion.",
     "category": "WEB / MAPS / COMMUNITY",
@@ -330,7 +353,7 @@ export const projects: Project[] = [
   },
   {
     "id": "knowledge-capture",
-    "index": "16",
+    "index": "17",
     "title": "Knowledge Capture",
     "tagline": "A local-first system for saving and finding useful written knowledge.",
     "category": "PYTHON / LOCAL TOOLS",
@@ -351,7 +374,7 @@ export const projects: Project[] = [
   },
   {
     "id": "rooted",
-    "index": "17",
+    "index": "18",
     "title": "ROOTED.MY Exploration",
     "tagline": "Exploring AI-assisted analysis of shampoo ingredients.",
     "category": "AI / PRODUCT CONCEPT",
@@ -368,7 +391,7 @@ export const projects: Project[] = [
   },
   {
     "id": "pocket-orbit",
-    "index": "18",
+    "index": "19",
     "title": "Pocket Orbit",
     "tagline": "A playable little browser game inside this portfolio.",
     "category": "WEB / INTERACTIVE",
@@ -389,7 +412,7 @@ export const projects: Project[] = [
   },
   {
     "id": "netbeans-bridge",
-    "index": "19",
+    "index": "20",
     "title": "NetBeans Bridge",
     "tagline": "A private bridge for working with local Java coursework.",
     "category": "JAVA / DEVELOPER TOOLS",
